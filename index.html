@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NHA CBCS ICD-10-CM Foundations Challenge Lab</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#f5f7fc;--surf:#fff;--surf2:#eef1f9;--surf3:#e4e9f4;
+  --bdr:#d1d9ee;--text:#1a2340;--muted:#6b7a9a;
+  --blue:#2563eb;--blue-l:#dbeafe;--blue-m:#93c5fd;--blue-d:#1e3a8a;
+  --green:#16a34a;--green-l:#dcfce7;--green-m:#86efac;
+  --yellow:#ca8a04;--yellow-l:#fef9c3;--yellow-m:#fde047;
+  --red:#dc2626;--red-l:#fee2e2;--red-m:#fca5a5;
+  --orange:#ea580c;--orange-l:#ffedd5;--orange-m:#fdba74;
+  --violet:#7c3aed;--violet-l:#ede9fe;--violet-m:#c4b5fd;
+  --teal:#0891b2;--teal-l:#cffafe;--teal-m:#67e8f9;
+  --pink:#db2777;--pink-l:#fce7f3;
+  --r:8px;--r2:14px;--r3:22px;
+  --shadow:0 2px 14px rgba(37,99,235,.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--blue-m);border-radius:3px}
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 55%,#0891b2 100%);color:#fff;padding:0 20px;position:sticky;top:0;z-index:300;box-shadow:0 3px 24px rgba(15,23,42,.45)}
+.hdr-top{display:flex;align-items:center;gap:12px;padding:13px 0 9px;flex-wrap:wrap}
+.logo{width:44px;height:44px;background:rgba(255,255,255,.18);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid rgba(255,255,255,.28);flex-shrink:0}
+.hdr-text h1{font-size:clamp(12px,2vw,18px);font-weight:800;letter-spacing:-.3px}
+.hdr-text p{font-size:10.5px;opacity:.72;margin-top:1px}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.score-pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px}
+.tab-nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+.tab-nav::-webkit-scrollbar{display:none}
+.tb{padding:8px 12px;border:none;background:transparent;color:rgba(255,255,255,.6);font-family:'Inter',sans-serif;font-size:10.5px;font-weight:600;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;transition:all .2s;border-radius:5px 5px 0 0;letter-spacing:.2px}
+.tb:hover{color:#fff;background:rgba(255,255,255,.09)}
+.tb.active{color:#fff;border-bottom-color:#fff;background:rgba(255,255,255,.13)}
+/* LAYOUT */
+.main{max-width:1160px;margin:0 auto;padding:24px 16px 80px}
+.sec{display:none;animation:fd .3s ease}.sec.active{display:block}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.sh{margin-bottom:22px}
+.sh h2{font-size:clamp(18px,3.5vw,26px);font-weight:800;margin-bottom:4px}
+.sh p{font-size:13.5px;color:var(--muted);max-width:680px}
+/* CARDS */
+.card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:18px;box-shadow:var(--shadow)}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.g2,.g3{grid-template-columns:1fr}}
+@media(max-width:500px){.cg{grid-template-columns:1fr}}
+.ct{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+/* ALERTS */
+.al{padding:11px 15px;border-radius:var(--r);margin-bottom:12px;font-size:12.5px;border-left:4px solid;display:flex;gap:9px;align-items:flex-start;line-height:1.65}
+.al-bl{background:var(--blue-l);border-color:var(--blue);color:#1e3a8a}
+.al-gr{background:var(--green-l);border-color:var(--green);color:#14532d}
+.al-ye{background:var(--yellow-l);border-color:var(--yellow);color:#78350f}
+.al-re{background:var(--red-l);border-color:var(--red);color:#7f1d1d}
+.al-or{background:var(--orange-l);border-color:var(--orange);color:#7c2d12}
+.al-vi{background:var(--violet-l);border-color:var(--violet);color:#3b0764}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--r);border:none;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .18s}
+.btn-bl{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.3)}
+.btn-bl:hover{background:#1d4ed8;transform:translateY(-1px)}
+.btn-gr{background:var(--green);color:#fff}
+.btn-gr:hover{background:#15803d;transform:translateY(-1px)}
+.btn-vi{background:var(--violet);color:#fff}
+.btn-vi:hover{background:#6d28d9;transform:translateY(-1px)}
+.btn-or{background:var(--orange);color:#fff}
+.btn-sm{padding:6px 12px;font-size:11.5px}
+.btn-ghost{background:transparent;border:1.5px solid var(--bdr);color:var(--text)}
+.btn-ghost:hover{background:var(--surf2)}
+.nha-btn{background:var(--yellow-l);border:1.5px solid var(--yellow-m);color:#78350f;padding:5px 11px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;transition:all .18s}
+.nha-btn:hover{background:var(--yellow-m)}
+.trap-btn{background:var(--red-l);border:1.5px solid var(--red-m);color:#7f1d1d;padding:5px 11px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer}
+.trap-btn:hover{background:var(--red-m)}
+.lens-btn{background:var(--violet-l);border:1.5px solid var(--violet-m);color:#3b0764;padding:5px 11px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer}
+.lens-btn:hover{background:var(--violet-m)}
+/* HIGHLIGHTS */
+.hl{border-radius:var(--r);padding:10px 13px;margin:7px 0;font-size:12.5px;line-height:1.7}
+.hl-bl{background:var(--blue-l);border:1px solid var(--blue-m)}
+.hl-gr{background:var(--green-l);border:1px solid var(--green-m)}
+.hl-ye{background:var(--yellow-l);border:1px solid var(--yellow-m)}
+.hl-re{background:var(--red-l);border:1px solid var(--red-m)}
+.hl-vi{background:var(--violet-l);border:1px solid var(--violet-m)}
+.hl-or{background:var(--orange-l);border:1px solid var(--orange-m)}
+.hl-sl{background:var(--surf2);border:1px solid var(--bdr)}
+.hl-te{background:var(--teal-l);border:1px solid var(--teal-m)}
+/* QUIZ */
+.qo{display:block;width:100%;text-align:left;padding:10px 13px;background:var(--surf2);border:1.5px solid var(--bdr);border-radius:var(--r);color:var(--text);font-size:12.5px;cursor:pointer;margin-bottom:6px;transition:all .18s;line-height:1.5}
+.qo:hover:not(:disabled){background:var(--blue-l);border-color:var(--blue-m)}
+.qo.cor{background:var(--green-l);border-color:var(--green);color:#14532d}
+.qo.wrg{background:var(--red-l);border-color:var(--red);color:#7f1d1d}
+.qo:disabled{cursor:not-allowed}
+.fb{display:none;padding:11px 13px;border-radius:var(--r);margin-top:8px;font-size:12.5px;line-height:1.65}
+.fb-c{display:block;background:var(--green-l);border:1.5px solid var(--green);color:#14532d}
+.fb-w{display:block;background:var(--red-l);border:1.5px solid var(--red);color:#7f1d1d}
+/* REVEAL */
+.rv{display:none}.rv.open{display:block;animation:fd .2s ease;margin-top:10px;padding-top:10px;border-top:1.5px dashed var(--bdr)}
+/* SUBTABS */
+.stabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:16px}
+.st{padding:7px 13px;border-radius:20px;border:1.5px solid var(--bdr);background:var(--surf);color:var(--muted);font-size:11.5px;font-weight:600;cursor:pointer;transition:all .18s}
+.st:hover{border-color:var(--blue-m);color:var(--blue)}
+.st.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.ss{display:none}.ss.active{display:block;animation:fd .25s ease}
+/* ACCORDION */
+.acc{margin-bottom:5px}
+.ah{padding:12px 15px;background:var(--surf);border:1.5px solid var(--bdr);border-radius:var(--r);cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13px;user-select:none;transition:all .2s}
+.ah:hover{background:var(--surf2);border-color:var(--blue-m)}
+.ah.open{background:var(--blue-l);border-color:var(--blue);color:var(--blue);border-radius:var(--r) var(--r) 0 0}
+.aa{transition:transform .25s;color:var(--muted)}
+.ah.open .aa{transform:rotate(180deg);color:var(--blue)}
+.ab{display:none;padding:13px 15px;background:#fff;border:1.5px solid var(--blue-m);border-top:none;border-radius:0 0 var(--r) var(--r);font-size:12.5px;line-height:1.8;color:var(--muted)}
+.ab.open{display:block;animation:fd .2s ease}
+/* GLOSS */
+.gloss{border-bottom:2px dotted var(--blue);cursor:help;position:relative;display:inline}
+.gloss-tip{display:none;position:absolute;bottom:calc(100%+6px);left:50%;transform:translateX(-50%);background:#1e2d4a;color:#e2e8f0;padding:8px 12px;border-radius:8px;font-size:11px;line-height:1.5;z-index:200;min-width:190px;max-width:260px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none;white-space:normal;font-weight:400}
+.gloss-tip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#1e2d4a}
+.gloss:hover .gloss-tip{display:block}
+/* MISC */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:.3px}
+.b-bl{background:var(--blue-l);color:var(--blue)}.b-gr{background:var(--green-l);color:var(--green)}
+.b-ye{background:var(--yellow-l);color:var(--yellow)}.b-re{background:var(--red-l);color:var(--red)}
+.b-vi{background:var(--violet-l);color:var(--violet)}.b-or{background:var(--orange-l);color:var(--orange)}
+.b-te{background:var(--teal-l);color:var(--teal)}
+.mono{font-family:'Fira Mono',monospace;font-size:12px}
+.seg{display:inline-block;padding:2px 7px;border-radius:4px;font-family:'Fira Mono',monospace;font-size:12.5px;font-weight:600}
+.seg-cat{background:var(--blue-l);color:var(--blue-d)}
+.seg-sub{background:var(--green-l);color:var(--green)}
+.seg-ext{background:var(--yellow-l);color:var(--yellow)}
+.code-box{font-family:'Fira Mono',monospace;background:#0f172a;color:#e2e8f0;border-radius:var(--r);padding:12px 16px;font-size:13px;margin:8px 0;letter-spacing:.4px}
+.tw{overflow-x:auto;border-radius:var(--r);border:1.5px solid var(--bdr)}
+.dt{width:100%;border-collapse:collapse;font-size:12.5px}
+.dt th{background:var(--surf2);padding:9px 13px;text-align:left;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border-bottom:1.5px solid var(--bdr)}
+.dt td{padding:9px 13px;border-bottom:1px solid var(--bdr);vertical-align:top;line-height:1.65}
+.dt tr:last-child td{border-bottom:none}
+.dt tr:hover td{background:var(--surf2)}
+.pw{background:var(--surf3);border-radius:20px;height:8px;overflow:hidden;margin:6px 0}
+.pb{height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:20px;transition:width .5s ease}
+.score-box{background:#fff;border:1.5px solid var(--bdr);border-radius:var(--r2);padding:16px;text-align:center;margin-bottom:18px}
+.score-big{font-size:52px;font-weight:800;color:var(--blue);line-height:1;font-family:'Fira Mono',monospace}
+.step-n{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--teal));color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.note-box{background:var(--surf2);border:1.5px solid var(--bdr);border-radius:var(--r2);padding:15px;border-left:5px solid var(--blue);margin-bottom:14px;font-size:12.5px;line-height:1.85}
+.note-lbl{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:5px}
+.rr{background:var(--surf2);border-left:4px solid var(--blue);border-radius:0 var(--r) var(--r) 0;padding:10px 13px;margin-bottom:6px;font-size:12.5px;line-height:1.7}
+.rr-gr{border-left-color:var(--green)}.rr-re{border-left-color:var(--red)}.rr-ye{border-left-color:var(--yellow)}.rr-vi{border-left-color:var(--violet)}.rr-or{border-left-color:var(--orange)}
+.divider{border:none;border-top:1.5px solid var(--bdr);margin:18px 0}
+/* TIMED CHALLENGE */
+.arena{background:linear-gradient(135deg,#0f172a,#1e3a8a,#0891b2);border-radius:var(--r3);padding:28px;color:#fff;margin-bottom:20px}
+.timer-ring{width:90px;height:90px;border-radius:50%;background:conic-gradient(#fff var(--pct,100%),rgba(255,255,255,.15) 0%);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;position:relative}
+.timer-inner{width:72px;height:72px;border-radius:50%;background:#1e3a8a;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;font-family:'Fira Mono',monospace}
+.streak-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.arena-q{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:var(--r2);padding:16px;margin:16px 0;font-size:14px;font-weight:600;line-height:1.6}
+.arena-opt{display:block;width:100%;text-align:left;padding:10px 14px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.2);border-radius:var(--r);color:#fff;font-size:13px;cursor:pointer;margin-bottom:7px;transition:all .2s}
+.arena-opt:hover:not(:disabled){background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5)}
+.arena-opt.a-cor{background:rgba(22,163,74,.3);border-color:#86efac;color:#bbf7d0}
+.arena-opt.a-wrg{background:rgba(220,38,38,.3);border-color:#fca5a5;color:#fecaca}
+.arena-opt:disabled{cursor:not-allowed}
+.arena-fb{display:none;background:rgba(0,0,0,.3);border-radius:var(--r);padding:12px;margin-top:10px;font-size:12.5px;line-height:1.65}
+.arena-fb.show{display:block;animation:fd .3s ease}
+.q-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:var(--blue);color:#fff;border-radius:50%;font-size:11px;font-weight:700;flex-shrink:0;margin-right:6px}
+.footer{text-align:center;padding:20px;font-size:12px;color:var(--muted);border-top:1px solid var(--bdr);margin-top:40px}
+@media(max-width:480px){.tb{padding:6px 8px;font-size:9.5px}.main{padding:14px 10px 60px}}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-top">
+    <div class="logo">🏆</div>
+    <div class="hdr-text">
+      <h1>NHA CBCS ICD-10-CM Foundations Challenge Lab</h1>
+      <p>Diagnosis Coding Logic · Code Structure · Principles · Exam Traps · Timed Challenge</p>
+    </div>
+    <div class="hdr-right">
+      <div class="score-pill">⭐ <span id="global-score">0</span> pts</div>
+    </div>
+  </div>
+  <nav class="tab-nav">
+    <button class="tb active" data-tab="s1">1 Start Here</button>
+    <button class="tb" data-tab="s2">2 CBCS Focus</button>
+    <button class="tb" data-tab="s3">3 Structure</button>
+    <button class="tb" data-tab="s4">4 Key Terms</button>
+    <button class="tb" data-tab="s5">5 Principles</button>
+    <button class="tb" data-tab="s6">6 Category Practice</button>
+    <button class="tb" data-tab="s7">7 Case Mini Lab</button>
+    <button class="tb" data-tab="s8">8 Trap Lab</button>
+    <button class="tb" data-tab="s9">⏱ Challenge Arena</button>
+    <button class="tb" data-tab="s10">10 Quick Quiz</button>
+    <button class="tb" data-tab="s11">11 Rapid Review</button>
+  </nav>
+</header>
+
+<main class="main">
+
+<!-- ========== S1: START HERE ========== -->
+<section id="s1" class="sec active">
+  <div class="sh"><h2>🏆 Welcome to the CBCS ICD-10-CM Challenge Lab</h2><p>This lesson is 100% focused on ICD-10-CM fundamentals, principles, and the question styles the NHA CBCS exam tests you on.</p></div>
+  <div class="g2" style="align-items:start;margin-bottom:20px">
+    <div>
+      <div class="card" style="border-top:4px solid var(--blue);margin-bottom:14px">
+        <div class="ct" style="color:var(--blue)">📘 What This Lab Covers</div>
+        <p style="font-size:12.5px;line-height:1.85;margin-bottom:10px">The NHA CBCS exam tests your ability to <strong>apply coding concepts</strong> — not just recall definitions. For ICD-10-CM, that means understanding code structure, coding principles, diagnosis logic, and related terminology.</p>
+        <div class="al al-ye">⚠️ <span><strong>Important:</strong> You do NOT use a coding book during the CBCS exam. You must understand the <em>concepts, logic, and vocabulary</em> — so you can answer questions cold.</span></div>
+        <div class="al al-bl">📌 <span>This lesson focuses on ICD-10-CM. When CPT, modifiers, diagnosis pointers, or other terms appear, we explain them just enough for you to handle CBCS-style items correctly.</span></div>
+      </div>
+      <div class="card" style="background:linear-gradient(135deg,var(--blue-l),var(--violet-l));border-color:var(--blue-m)">
+        <div class="ct">🧠 Quick Think: What Is the Question Testing?</div>
+        <p style="font-size:12.5px;margin-bottom:12px;font-weight:500">Read this question stem. What concept is being tested?</p>
+        <p style="font-size:13px;font-style:italic;margin-bottom:12px">"Which of the following represents an ICD-10-CM <strong>category</strong> code?"</p>
+        <div id="meta-opts">
+          <button class="qo" onclick="metaQ(this,false)">A. Code structure and length only</button>
+          <button class="qo" onclick="metaQ(this,true)">B. Code structure — specifically that a category is the first 3 characters</button>
+          <button class="qo" onclick="metaQ(this,false)">C. Diagnosis pointer logic</button>
+          <button class="qo" onclick="metaQ(this,false)">D. Place of service coding</button>
+        </div>
+        <div class="fb" id="meta-fb"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:14px;border-top:4px solid var(--green)">
+        <div class="ct" style="color:var(--green)">✅ What You Will Master Here</div>
+        <ul style="list-style:none;font-size:12.5px;color:#374151">
+          <li style="padding:6px 0;border-bottom:1px solid var(--bdr)">🔢 ICD-10-CM code structure — what each character means</li>
+          <li style="padding:6px 0;border-bottom:1px solid var(--bdr)">📂 Category codes — what "first 3 characters" really means</li>
+          <li style="padding:6px 0;border-bottom:1px solid var(--bdr)">⚖️ Key coding principles — what's valid, what's not</li>
+          <li style="padding:6px 0;border-bottom:1px solid var(--bdr)">🔠 Acronyms — ICD-10-CM, ICD-10-PCS, CPT, HCPCS, and more</li>
+          <li style="padding:6px 0;border-bottom:1px solid var(--bdr)">🩺 Z codes, signs & symptoms, diagnosis logic</li>
+          <li style="padding:6px 0;border-bottom:1px solid var(--bdr)">🪤 Exam traps — why students pick the wrong answer</li>
+          <li style="padding:6px 0">⏱️ Timed challenge mode — real exam-like pressure</li>
+        </ul>
+      </div>
+      <div class="card" style="background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;border:none">
+        <div class="ct" style="color:#93c5fd">🚀 Ready to Begin?</div>
+        <p style="font-size:12.5px;opacity:.9;margin-bottom:14px">Start with the CBCS Focus overview, then build up through structure, terms, principles, and practice. End with the Timed Challenge Arena for real exam-feel pressure.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" style="background:#fff;color:var(--blue)" onclick="switchTo('s2')">Start Learning →</button>
+          <button class="btn" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)" onclick="switchTo('s9')">⏱ Jump to Challenge</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== S2: CBCS WANTS ========== -->
+<section id="s2" class="sec">
+  <div class="sh"><h2>🎯 What the CBCS Wants You to Know</h2><p>Before building specific skills, understand the bigger picture of what the NHA CBCS exam expects.</p></div>
+  <div class="stabs" id="s2-tabs">
+    <button class="st active" onclick="setSt(this,'s2')" data-s="s2-overview">Overview</button>
+    <button class="st" onclick="setSt(this,'s2')" data-s="s2-codesets">Code Sets</button>
+    <button class="st" onclick="setSt(this,'s2')" data-s="s2-mixed">When Other Terms Appear</button>
+    <button class="st" onclick="setSt(this,'s2')" data-s="s2-check">Concept Check</button>
+  </div>
+  <div id="sub-s2-overview" class="ss active" data-p="s2">
+    <div class="g2" style="align-items:start">
+      <div>
+        <div class="card" style="border-top:4px solid var(--blue);margin-bottom:14px">
+          <div class="ct" style="color:var(--blue)">📋 What ICD-10-CM Is</div>
+          <p style="font-size:12.5px;line-height:1.85"><span class="gloss">ICD-10-CM<span class="gloss-tip">International Classification of Diseases, 10th Revision, Clinical Modification. Used in the U.S. for diagnosis coding in all healthcare settings.</span></span> = International Classification of Diseases, 10th Revision, Clinical Modification. It is the U.S. standard system for coding <strong>diagnoses, symptoms, and reasons for a healthcare encounter</strong>. Every billable claim includes at least one diagnosis code.</p>
+          <div class="hl hl-bl" style="margin-top:10px"><strong>ICD-10-CM answers:</strong> WHY did the patient receive care? It documents the clinical reason — the diagnosis.</div>
+        </div>
+        <div class="card" style="border-top:4px solid var(--orange)">
+          <div class="ct" style="color:var(--orange)">⚠️ ICD-10-CM vs ICD-10-PCS</div>
+          <div class="tw"><table class="dt">
+            <thead><tr><th>Feature</th><th>ICD-10-CM</th><th>ICD-10-PCS</th></tr></thead>
+            <tbody>
+              <tr><td>Used for</td><td>Diagnoses (WHY)</td><td>Inpatient procedures (WHAT was done)</td></tr>
+              <tr><td>Used in</td><td>All settings — outpatient, inpatient, physician offices</td><td>Hospital inpatient only</td></tr>
+              <tr><td>Code length</td><td>3–7 characters</td><td>Always 7 alphanumeric</td></tr>
+              <tr><td>First char</td><td>Always a letter</td><td>Always a number (section)</td></tr>
+            </tbody>
+          </table></div>
+          <div class="hl hl-ye" style="margin-top:10px;font-size:12px">⭐ CBCS Exam Tip: ICD-10-PCS is used for <strong>inpatient hospital procedures only</strong>. Outpatient settings use CPT/HCPCS for procedures.</div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="border-top:4px solid var(--violet);margin-bottom:14px">
+          <div class="ct" style="color:var(--violet)">🔬 What a Diagnosis Code Does</div>
+          <p style="font-size:12.5px;line-height:1.85">A diagnosis code is the <strong>clinical justification</strong> for a procedure, service, or encounter. On a claim form, it tells the payer: <em>this is why the patient needed care.</em></p>
+          <ul style="list-style:none;font-size:12.5px;color:#374151;margin-top:8px">
+            <li style="padding:5px 0;border-bottom:1px solid var(--bdr)">📌 Documents medical necessity</li>
+            <li style="padding:5px 0;border-bottom:1px solid var(--bdr)">📌 Links to the procedure through a <span class="gloss">diagnosis pointer<span class="gloss-tip">A diagnosis pointer (line item pointer) links the diagnosis code to the specific procedure code on a claim. It shows which diagnosis justifies which procedure.</span></span></li>
+            <li style="padding:5px 0">📌 Required on virtually every insurance claim</li>
+          </ul>
+        </div>
+        <div class="card" style="background:var(--surf2)">
+          <div class="ct">📖 Say It Simply</div>
+          <div class="hl hl-gr">"Procedure codes say WHAT was done. Diagnosis codes say WHY it was done. The diagnosis pointer connects the two on the claim."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="sub-s2-codesets" class="ss" data-p="s2">
+    <div class="al al-bl" style="margin-bottom:16px">📘 <span>The CBCS exam may test your knowledge of multiple code sets. Here is a quick overview of all of them so no term surprises you on exam day.</span></div>
+    <div class="cg">
+      <div class="card" style="border-top:4px solid var(--blue)">
+        <div class="ct" style="color:var(--blue)">ICD-10-CM</div>
+        <p style="font-size:12.5px;line-height:1.8">Diagnosis codes. All settings. 3–7 characters. First character always a letter. Tests WHY the patient received care.</p>
+        <div class="badge b-bl" style="margin-top:8px">Diagnosis</div>
+      </div>
+      <div class="card" style="border-top:4px solid var(--teal)">
+        <div class="ct" style="color:var(--teal)">ICD-10-PCS</div>
+        <p style="font-size:12.5px;line-height:1.8">Inpatient procedure codes only. 7 alphanumeric characters. Used in hospital inpatient settings, NOT outpatient offices.</p>
+        <div class="badge b-te" style="margin-top:8px">Inpatient Procedures</div>
+      </div>
+      <div class="card" style="border-top:4px solid var(--green)">
+        <div class="ct" style="color:var(--green)">CPT (Current Procedural Terminology)</div>
+        <p style="font-size:12.5px;line-height:1.8">Outpatient procedure and service codes. 5-digit numeric codes. Used in physician offices, ambulatory surgery, clinics. Published by AMA.</p>
+        <div class="badge b-gr" style="margin-top:8px">Outpatient Procedures</div>
+      </div>
+      <div class="card" style="border-top:4px solid var(--violet)">
+        <div class="ct" style="color:var(--violet)">HCPCS Level II</div>
+        <p style="font-size:12.5px;line-height:1.8">Alphanumeric codes (letter + 4 digits) for supplies, equipment, drugs, and services not in CPT. Medicare and Medicaid commonly require these.</p>
+        <div class="badge b-vi" style="margin-top:8px">Supplies & Equipment</div>
+      </div>
+    </div>
+  </div>
+  <div id="sub-s2-mixed" class="ss" data-p="s2">
+    <div class="al al-vi" style="margin-bottom:14px">🧠 <span><strong>Exam Reality:</strong> Even when a question is about ICD, the answer choices may include other billing terms. Don't panic — understand what each term means and you'll stay grounded.</span></div>
+    <div class="g2" style="align-items:start">
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="ct" style="color:var(--orange)">🪤 Terms That Appear in ICD-Focused Questions</div>
+          <div class="acc"><div class="ah" onclick="tAcc(this)">Diagnosis Pointer <span class="aa">▼</span></div>
+            <div class="ab">Also called a "line item pointer" or "diagnosis code pointer." On the CMS-1500 claim form, the diagnosis pointer <strong>links each procedure code (CPT) to the diagnosis code(s) that justify it</strong>. It uses letters (A, B, C, D) to reference the diagnosis codes listed in Box 21. Not a diagnosis code itself — it's a <em>connector</em>.</div></div>
+          <div class="acc"><div class="ah" onclick="tAcc(this)">Place of Service (POS) <span class="aa">▼</span></div>
+            <div class="ab">A 2-digit code that identifies <strong>where a service was performed</strong>. Example: 11 = office, 21 = inpatient hospital, 22 = outpatient hospital. POS affects reimbursement rates and which code set is appropriate for procedures. It is NOT a diagnosis code or procedure code.</div></div>
+          <div class="acc"><div class="ah" onclick="tAcc(this)">Modifier <span class="aa">▼</span></div>
+            <div class="ab">A 2-character code appended to a CPT or HCPCS code to <strong>add detail about a procedure without changing its definition</strong>. Examples: -25 (significant separate evaluation), -50 (bilateral procedure). Modifiers attach to procedure codes, not diagnosis codes.</div></div>
+          <div class="acc"><div class="ah" onclick="tAcc(this)">Days or Units <span class="aa">▼</span></div>
+            <div class="ab">A field on the claim form indicating how many times a service was performed or how many units of a supply were provided. This is a billing field, not a code. Appears on CMS-1500 and UB-04 forms.</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="background:var(--yellow-l);border-color:var(--yellow-m)">
+          <div class="ct" style="color:var(--yellow)">⚠️ How to Stay Grounded on Exam Day</div>
+          <ul style="list-style:none;font-size:12.5px;color:#374151">
+            <li style="padding:6px 0;border-bottom:1px solid var(--bdr)">1. Identify what the question is <em>actually</em> asking about (diagnosis, procedure, billing field?)</li>
+            <li style="padding:6px 0;border-bottom:1px solid var(--bdr)">2. If you see "diagnosis pointer" — think LINKING tool on a claim, not a code</li>
+            <li style="padding:6px 0;border-bottom:1px solid var(--bdr)">3. If you see "place of service" — think LOCATION, not code type</li>
+            <li style="padding:6px 0;border-bottom:1px solid var(--bdr)">4. If you see "modifier" — think PROCEDURE code detail, not diagnosis</li>
+            <li style="padding:6px 0">5. ICD-10-PCS = INPATIENT PROCEDURES only — never outpatient</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="sub-s2-check" class="ss" data-p="s2">
+    <div id="s2-quiz-content"></div>
+  </div>
+</section>
+
+<!-- ========== S3: STRUCTURE ========== -->
+<section id="s3" class="sec">
+  <div class="sh"><h2>🏗️ ICD-10-CM Structure & Book Logic</h2><p>Understanding how a code is built — and why — is one of the most tested areas on the CBCS.</p></div>
+  <div class="stabs" id="s3-tabs">
+    <button class="st active" onclick="setSt(this,'s3')" data-s="s3-struct">Code Anatomy</button>
+    <button class="st" onclick="setSt(this,'s3')" data-s="s3-cat">Category Deep Dive</button>
+    <button class="st" onclick="setSt(this,'s3')" data-s="s3-expand">Watch It Build</button>
+    <button class="st" onclick="setSt(this,'s3')" data-s="s3-q">Structure Quiz</button>
+  </div>
+  <div id="sub-s3-struct" class="ss active" data-p="s3">
+    <div class="g2" style="align-items:start">
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="ct" style="color:var(--blue)">🔢 How an ICD-10-CM Code Is Built</div>
+          <p style="font-size:12.5px;line-height:1.85;margin-bottom:12px">Every ICD-10-CM code has between <strong>3 and 7 characters</strong>. The first character is always a letter. Characters 2–3 are numbers. Characters 4–7 provide increasing specificity.</p>
+          <div class="code-box"><span style="color:#60a5fa">J</span><span style="color:#60a5fa">45</span><span style="color:#94a3b8">.</span><span style="color:#86efac">3</span><span style="color:#86efac">1</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+            <div class="hl hl-bl" style="flex:1;min-width:130px"><span class="seg seg-cat">J45</span><br><strong style="color:var(--blue)">Category</strong><br><span style="font-size:11px">Asthma family<br>First 3 characters</span></div>
+            <div class="hl hl-gr" style="flex:1;min-width:130px"><span class="seg seg-sub">.31</span><br><strong style="color:var(--green)">Subcategory</strong><br><span style="font-size:11px">Mild persistent + exacerbation<br>Characters 4–5</span></div>
+          </div>
+        </div>
+        <div class="card" style="background:var(--blue-l);border-color:var(--blue-m)">
+          <div class="ct" style="color:var(--blue)">⭐ The Most Important Rule</div>
+          <p style="font-size:13px;font-weight:600;line-height:1.8">The <strong>first 3 characters of an ICD-10-CM code always identify the category</strong>. This is tested directly on the CBCS. If a question asks "which characters identify the category?" — the answer is always the first 3.</p>
+          <div class="al al-vi" style="margin-top:10px">💡 <span><strong>NHA-Style Hint:</strong> Wrong answer choices will often say "first 2 characters" or "first 4 characters" to catch students who don't know the specific rule. It is always <em>exactly</em> 3.</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="ct" style="color:var(--green)">📊 Character Position Reference</div>
+          <div class="tw"><table class="dt">
+            <thead><tr><th>Position</th><th>Character Type</th><th>What It Tells You</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1</strong></td><td class="mono">Letter (A–Z)</td><td>Chapter/body system</td></tr>
+              <tr><td><strong>2–3</strong></td><td class="mono">Numbers</td><td>Specific condition within chapter</td></tr>
+              <tr><td><strong>4</strong></td><td class="mono">Number/Letter</td><td>Etiology, site, severity</td></tr>
+              <tr><td><strong>5</strong></td><td class="mono">Number/Letter</td><td>More specificity to position 4</td></tr>
+              <tr><td><strong>6</strong></td><td class="mono">Number/Letter</td><td>Laterality or other detail</td></tr>
+              <tr><td><strong>7</strong></td><td class="mono">Letter</td><td>Encounter type (A/D/S for injuries)</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="card" style="margin-top:14px;border-top:4px solid var(--orange)">
+          <div class="ct" style="color:var(--orange)">⚠️ Placeholder X</div>
+          <p style="font-size:12.5px;line-height:1.8">When a 7th character is needed but characters 4–6 aren't used, a placeholder <strong>"X"</strong> fills empty positions. Without it, the code is invalid.</p>
+          <div class="code-box">T45.0<span style="color:#f87171">X</span>5A &nbsp;<span style="color:#94a3b8;font-size:11px">← X holds position 6</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="sub-s3-cat" class="ss" data-p="s3">
+    <div class="al al-bl" style="margin-bottom:16px">📌 <span>A <strong>category</strong> = the first 3 characters. A <strong>subcategory</strong> = 4 or more characters. The more characters, the more clinically specific.</span></div>
+    <div class="g2" style="align-items:start">
+      <div>
+        <div class="card" style="border-left:5px solid var(--blue)">
+          <div class="ct" style="color:var(--blue)">🌳 CATEGORY (First 3 Characters)</div>
+          <div class="hl hl-bl"><span class="seg seg-cat">J45</span> — Asthma (entire family)</div>
+          <div class="hl hl-bl"><span class="seg seg-cat">H10</span> — Conjunctivitis (family)</div>
+          <div class="hl hl-bl"><span class="seg seg-cat">N30</span> — Cystitis (family)</div>
+          <div class="hl hl-bl"><span class="seg seg-cat">E11</span> — Type 2 diabetes (family)</div>
+          <div class="hl hl-bl"><span class="seg seg-cat">G51</span> — Facial nerve disorders (family)</div>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:10px">These identify the disease family. They are NOT complete billable codes in most cases. You must add detail.</p>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="border-left:5px solid var(--green)">
+          <div class="ct" style="color:var(--green)">🌿 SUBCATEGORY (4+ Characters)</div>
+          <div class="hl hl-gr"><span class="seg seg-sub">J45.20</span> — Mild intermittent asthma, uncomplicated</div>
+          <div class="hl hl-gr"><span class="seg seg-sub">J45.31</span> — Mild persistent asthma with acute exacerbation</div>
+          <div class="hl hl-gr"><span class="seg seg-sub">H10.13</span> — Acute atopic conjunctivitis, bilateral</div>
+          <div class="hl hl-gr"><span class="seg seg-sub">N30.01</span> — Acute cystitis with hematuria</div>
+          <div class="hl hl-gr"><span class="seg seg-sub">G51.0</span> — Bell's palsy</div>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:10px">These are clinically specific, billable codes. Each character added is supported by clinical documentation.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px;background:var(--violet-l);border-color:var(--violet-m)">
+      <div class="ct" style="color:var(--violet)">🧠 Think Like a CBCS Student</div>
+      <p style="font-size:12.5px;line-height:1.8">When you see a question ask "Which is an ICD-10-CM category code?" — count the characters <em>before the decimal</em>. A code whose first three characters form the complete recognizable disease name, and that has no further decimal subdivision on the given option, is your category. Always confirm: does it have exactly 3 characters before the decimal? If the choice has 4+ characters total, it's a subcategory, not the category itself.</p>
+    </div>
+  </div>
+  <div id="sub-s3-expand" class="ss" data-p="s3">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Click each step to watch the code build from category → subcategory → full code. Each click adds clinical specificity.</p>
+    <div id="expand-cards"></div>
+  </div>
+  <div id="sub-s3-q" class="ss" data-p="s3">
+    <div id="s3-quiz-content"></div>
+  </div>
+</section>
+
+<!-- ========== S4: KEY TERMS ========== -->
+<section id="s4" class="sec">
+  <div class="sh"><h2>🔠 Key Terms, Acronyms & Traps</h2><p>These are the terms that keep appearing on CBCS-style questions. Know each one cold.</p></div>
+  <div id="s4-terms-content"></div>
+</section>
+
+<!-- ========== S5: PRINCIPLES ========== -->
+<section id="s5" class="sec">
+  <div class="sh"><h2>⚖️ Principle Builder</h2><p>ICD-10-CM coding is governed by official principles. The exam tests whether you know which principles are valid — and which are traps.</p></div>
+  <div id="s5-content"></div>
+</section>
+
+<!-- ========== S6: CATEGORY PRACTICE ========== -->
+<section id="s6" class="sec">
+  <div class="sh"><h2>🔎 Code Meaning & Category Practice</h2><p>Practice identifying categories, subcategories, code sets, and specificity levels.</p></div>
+  <div id="s6-content"></div>
+</section>
+
+<!-- ========== S7: CASE MINI LAB ========== -->
+<section id="s7" class="sec">
+  <div class="sh"><h2>📄 Case-to-Code Mini Lab</h2><p>Short clinical scenarios where you apply diagnosis coding logic — just like CBCS-style questions.</p></div>
+  <div id="s7-content"></div>
+</section>
+
+<!-- ========== S8: TRAP LAB ========== -->
+<section id="s8" class="sec">
+  <div class="sh"><h2>🪤 Exam Trap Lab</h2><p>Study the exact traps test writers use — and train yourself to see them coming.</p></div>
+  <div id="s8-content"></div>
+</section>
+
+<!-- ========== S9: TIMED CHALLENGE ========== -->
+<section id="s9" class="sec">
+  <div class="sh"><h2>⏱️ Timed Challenge Arena</h2><p>Exam-feel pressure. 20 seconds per question. Score, streaks, performance summary.</p></div>
+  <div id="s9-lobby">
+    <div class="arena" style="text-align:center">
+      <div style="font-size:36px;margin-bottom:12px">⚡</div>
+      <h3 style="font-size:22px;font-weight:800;margin-bottom:8px">Challenge Arena</h3>
+      <p style="font-size:13px;opacity:.85;margin-bottom:20px;max-width:500px;margin-left:auto;margin-right:auto">20 seconds per question. Mixed CBCS-style items. Build your streak. See your final performance summary.</p>
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
+        <button class="btn" style="background:#fff;color:#1e3a8a;font-size:14px;padding:12px 28px" onclick="startArena('full')">🚀 Start Full Challenge (20 Q)</button>
+        <button class="btn" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)" onclick="startArena('quick')">⚡ Quick 10-Q Sprint</button>
+      </div>
+    </div>
+  </div>
+  <div id="s9-arena" style="display:none"></div>
+</section>
+
+<!-- ========== S10: QUICK QUIZ ========== -->
+<section id="s10" class="sec">
+  <div class="sh"><h2>⚡ Quick Quiz — 35 Questions</h2><p>Mixed CBCS-style formats. Score tracked. Full rationale after each answer.</p></div>
+  <div class="score-box">
+    <div class="score-big" id="qz-score">0/35</div>
+    <div style="color:var(--muted);font-size:13px;margin-top:4px" id="qz-lbl">Answer all 35 questions</div>
+    <div class="pw" style="margin-top:8px"><div class="pb" id="qz-bar" style="width:0%"></div></div>
+  </div>
+  <div id="qz-content"></div>
+  <div style="text-align:center;margin-top:22px">
+    <button class="btn btn-bl" onclick="resetQuiz()">🔄 Restart Quiz</button>
+  </div>
+</section>
+
+<!-- ========== S11: RAPID REVIEW ========== -->
+<section id="s11" class="sec">
+  <div class="sh"><h2>⚡ Rapid Review</h2><p>Study this before your exam. Every high-yield ICD concept in one clean reference.</p></div>
+  <div id="s11-content"></div>
+</section>
+
+</main>
+<footer class="footer">Designed and Curriculum Developed by <strong>Hilary Homaii</strong> | NHA CBCS ICD-10-CM Foundations Challenge Lab</footer>
+
+<script>
+// ─── GLOBALS ───
+let globalScore=0;
+function addScore(n){globalScore+=n;document.getElementById('global-score').textContent=globalScore;}
+document.querySelectorAll('.tb').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.tb').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.sec').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById(b.dataset.tab).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+function switchTo(id){
+  document.querySelectorAll('.tb').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.sec').forEach(x=>x.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const btn=document.querySelector(`[data-tab="${id}"]`);
+  if(btn)btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function setSt(btn,pid){
+  btn.closest('.stabs').querySelectorAll('.st').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll(`[data-p="${pid}"]`).forEach(x=>x.classList.remove('active'));
+  document.getElementById('sub-'+btn.dataset.s).classList.add('active');
+}
+function tAcc(h){h.classList.toggle('open');h.nextElementSibling.classList.toggle('open');}
+function tRv(id){document.getElementById(id).classList.toggle('open');}
+function ansGen(qi,chosen,correct,fbId,r,btnPrefix,scored){
+  if(window[`answered_${fbId}`])return;
+  window[`answered_${fbId}`]=true;
+  document.querySelectorAll(`[id^="${btnPrefix}${qi}-"]`).forEach(b=>b.disabled=true);
+  const fb=document.getElementById(fbId);
+  if(chosen===correct){document.getElementById(`${btnPrefix}${qi}-${chosen}`).classList.add('cor');fb.className='fb fb-c';fb.innerHTML='✅ <strong>Correct!</strong> '+r;if(scored!==false)addScore(5);}
+  else{document.getElementById(`${btnPrefix}${qi}-${chosen}`).classList.add('wrg');document.getElementById(`${btnPrefix}${qi}-${correct}`).classList.add('cor');fb.className='fb fb-w';fb.innerHTML='❌ <strong>Not quite.</strong> '+r;}
+}
+
+// ─── S1 MINI Q ───
+function metaQ(btn,correct){
+  document.querySelectorAll('#meta-opts .qo').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('meta-fb');
+  if(correct){btn.classList.add('cor');fb.className='fb fb-c';fb.innerHTML='✅ <strong>Exactly right!</strong> The question is testing your knowledge that a category code = the first 3 characters of an ICD-10-CM code. That is the core structural fact the CBCS exam expects you to know.';}
+  else{btn.classList.add('wrg');fb.className='fb fb-w';fb.innerHTML='❌ The question is about ICD-10-CM code structure — specifically that 3 characters = the category. Recognizing what a question is testing helps you filter distractors quickly.';}
+}
+
+// ─── S2 QUIZ ───
+(()=>{
+  const qs=[
+    {q:'What does a diagnosis code tell a payer?',o:['What procedure was performed','Why the patient received care — the clinical reason','How many units of service were delivered','Where the service took place'],c:1,r:'ICD-10-CM diagnosis codes document the CLINICAL REASON — the WHY. Procedure codes answer what was done. Units and place of service are billing fields, not code types.'},
+    {q:'ICD-10-PCS codes are used for which setting and purpose?',o:['Outpatient physician office procedures','Hospital inpatient procedures only','All settings for diagnosis reporting','Durable medical equipment claims'],c:1,r:'ICD-10-PCS = inpatient hospital procedures. Outpatient procedures use CPT/HCPCS. This distinction is directly tested on the CBCS.'},
+    {q:'A diagnosis pointer on a claim form is best described as:',o:['A specific diagnosis code','A way to link a diagnosis to its supporting procedure code on the claim','A place of service indicator','A type of ICD-10-CM modifier'],c:1,r:'The diagnosis pointer links a diagnosis code to the procedure code(s) it justifies on the claim form. It is not a code — it\'s a connector reference field using letters (A, B, C, D).'},
+    {q:'Which of the following identifies WHERE a service was performed?',o:['CPT modifier','Diagnosis pointer','Place of service code','ICD-10-CM category code'],c:2,r:'Place of service (POS) is a 2-digit field on the claim identifying the location: 11 = office, 21 = inpatient hospital, etc. This is distinct from any diagnosis or procedure code.'},
+  ];
+  const el=document.getElementById('s2-quiz-content');
+  const answered={};
+  el.innerHTML=`<h3 style="font-size:15px;font-weight:700;margin-bottom:14px">✅ CBCS Concept Check</h3>`+
+  qs.map((q,i)=>`<div class="card" style="margin-bottom:12px">
+    <p style="font-size:13px;font-weight:600;margin-bottom:10px">${i+1}. ${q.q}</p>
+    ${q.o.map((o,oi)=>`<button class="qo" id="s2cq${i}-${oi}" onclick="ansGen(${i},${oi},${q.c},'s2cfb${i}','${q.r}','s2cq')">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}
+    <div class="fb" id="s2cfb${i}"></div>
+  </div>`).join('');
+})();
+
+// ─── S3 EXPAND ───
+(()=>{
+  const demos=[
+    {fam:'Asthma',steps:[
+      {code:'J45',lbl:'Asthma',cls:'seg-cat',desc:'Category — entire asthma family. 3 characters.'},
+      {code:'J45.3',lbl:'Mild persistent asthma',cls:'seg-sub',desc:'4 characters — adds severity/type specificity.'},
+      {code:'J45.31',lbl:'Mild persistent asthma with acute exacerbation',cls:'seg-ext',desc:'5 characters — adds complication status. Documentation must support.'}
+    ]},
+    {fam:"Bell's Palsy / Facial Disorders",steps:[
+      {code:'G51',lbl:'Facial nerve disorders',cls:'seg-cat',desc:'Category — entire facial nerve disorder family.'},
+      {code:'G51.0',lbl:"Bell's palsy",cls:'seg-sub',desc:'4 characters — specific type. Unilateral facial nerve paralysis.'},
+    ]},
+    {fam:'Type 2 Diabetes',steps:[
+      {code:'E11',lbl:'Type 2 diabetes mellitus',cls:'seg-cat',desc:'Category — entire T2DM family.'},
+      {code:'E11.3',lbl:'T2DM with ophthalmic complications',cls:'seg-sub',desc:'4 characters — narrows to eye complications.'},
+      {code:'E11.311',lbl:'T2DM with unspecified diabetic retinopathy with macular edema',cls:'seg-ext',desc:'6 characters — high specificity requiring documentation support.'}
+    ]}
+  ];
+  const el=document.getElementById('expand-cards');
+  el.innerHTML=demos.map((d,di)=>`<div class="card" style="margin-bottom:14px">
+    <div class="ct">Expand: <strong>${d.fam}</strong></div>
+    <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+      ${d.steps.map((s,si)=>`
+      <div style="flex:1;min-width:180px">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:6px">Step ${si+1}</div>
+        <div class="hl" style="background:var(--surf3);border:1px solid var(--bdr);opacity:.5;cursor:pointer;transition:all .3s" id="exp-${di}-${si}" onclick="expandCard('exp-${di}-${si}','${d.steps[si].cls}','exp-${di}-msg')">
+          <span class="seg ${s.cls}">${s.code}</span>&nbsp;${s.lbl}<br>
+          <span style="font-size:11px;color:var(--muted)">${s.desc}</span>
+        </div>
+        ${si<d.steps.length-1?'<div style="font-size:18px;color:var(--muted);text-align:center;margin-top:4px">→</div>':''}
+      </div>`).join('')}
+    </div>
+    <div id="exp-${di}-msg" style="font-size:12px;color:var(--muted);margin-top:8px">👆 Click each step in order to expand the code.</div>
+  </div>`).join('');
+  const states={};
+  window.expandCard=function(id,cls,msgId){
+    const di=parseInt(id.split('-')[1]),si=parseInt(id.split('-')[2]);
+    if(!states[di])states[di]=-1;
+    if(si!==states[di]+1){document.getElementById(msgId).textContent='⬅️ Click Step '+(states[di]+2)+' first!';return;}
+    states[di]=si;
+    const el=document.getElementById(id);
+    el.style.opacity='1';
+    el.classList.remove('hl-sl');
+    if(cls==='seg-cat')el.style.background=`var(--blue-l)`;
+    else if(cls==='seg-sub')el.style.background=`var(--green-l)`;
+    else el.style.background=`var(--yellow-l)`;
+    const msgs={0:'✅ Category opened! This is the disease family (3 characters).',1:'✅ Subcategory opened — more specific. Documentation narrows the choice.',2:'🎉 Full code reached! Maximum documented specificity.'};
+    document.getElementById(msgId).textContent=msgs[si]||'Continue!';
+    if(si===2)addScore(3);
+  };
+})();
+
+// ─── S3 QUIZ ───
+(()=>{
+  const qs=[
+    {q:'How many characters are in an ICD-10-CM CATEGORY code?',o:['2','3','4','7'],c:1,r:'Always 3. The first 3 characters form the category in ICD-10-CM. This is one of the most directly tested facts on the CBCS.'},
+    {q:'Code J45 represents the asthma family. Code J45.20 represents "mild intermittent asthma, uncomplicated." What is J45.20 an example of?',o:['A category code','A subcategory code with greater specificity','An ICD-10-PCS code','A placeholder code'],c:1,r:'J45 = category (3 characters). J45.20 = subcategory (5 characters). Adding characters after the category creates a subcategory that is more clinically specific.'},
+    {q:'A student is asked to identify the category from code E11.65. What is the category?',o:['E','E1','E11','E11.6'],c:2,r:'The category is the FIRST 3 characters: E11. This represents the Type 2 diabetes mellitus family. Characters after position 3 add specificity but do not change the category designation.'},
+    {q:'Which statement about ICD-10-CM code structure is TRUE?',o:['The first character is always a number','All ICD-10-CM codes are exactly 7 characters','The first 3 characters identify the category','The 4th character is always a placeholder X'],c:2,r:'The first 3 characters ALWAYS identify the category. The first character is always a letter (not number). Codes range from 3–7 characters (not all 7). Placeholder X is only used when needed to fill an empty position.'},
+  ];
+  const el=document.getElementById('s3-quiz-content');
+  const answered={};
+  el.innerHTML=`<h3 style="font-size:15px;font-weight:700;margin-bottom:14px">🔢 Structure Quick Check</h3>`+
+  qs.map((q,i)=>`<div class="card" style="margin-bottom:12px">
+    <p style="font-size:13px;font-weight:600;margin-bottom:10px">${i+1}. ${q.q}</p>
+    ${q.o.map((o,oi)=>`<button class="qo" id="s3cq${i}-${oi}" onclick="ansGen(${i},${oi},${q.c},'s3cfb${i}','${q.r}','s3cq')">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}
+    <div class="fb" id="s3cfb${i}"></div>
+  </div>`).join('');
+})();
+
+// ─── S4 TERMS ───
+(()=>{
+  const terms=[
+    {id:'icd10cm',name:'ICD-10-CM',color:'var(--blue)',badge:'Diagnosis Codes',
+     simple:'International Classification of Diseases, 10th Revision, Clinical Modification. Used for DIAGNOSIS coding in ALL U.S. healthcare settings.',
+     why:'Every claim needs a diagnosis code. The CBCS tests your ability to understand what ICD-10-CM is for and how its codes are structured.',
+     confuse:'Students confuse ICD-10-CM with ICD-10-PCS. CM = clinical modification = diagnoses. PCS = procedure coding system = inpatient procedures.',
+     q:{q:'What does ICD-10-CM code?',o:['Inpatient hospital procedures','Diagnoses, symptoms, and reasons for a healthcare encounter','Outpatient surgical procedures','Durable medical equipment'],c:1,r:'ICD-10-CM codes diagnoses and clinical reasons for care — the WHY. Procedures use CPT (outpatient) or ICD-10-PCS (inpatient).'}},
+    {id:'icd10pcs',name:'ICD-10-PCS',color:'var(--teal)',badge:'Inpatient Procedures',
+     simple:'International Classification of Diseases, 10th Revision, Procedure Coding System. Used ONLY for coding procedures performed in hospital INPATIENT settings.',
+     why:'CBCS may ask you to distinguish ICD-10-CM from ICD-10-PCS. Key: PCS = inpatient procedures only, always 7 characters.',
+     confuse:'Students think ICD-10-PCS is used everywhere. It is NOT. Physician offices and outpatient facilities use CPT, not ICD-10-PCS.',
+     q:{q:'A surgeon performs a hip replacement in a hospital inpatient setting. Which code set reports the procedure?',o:['CPT','ICD-10-CM','ICD-10-PCS','HCPCS Level II'],c:2,r:'ICD-10-PCS is used for hospital inpatient procedures. CPT is for outpatient/physician procedures. This is a top CBCS distinction.'}},
+    {id:'cpt',name:'CPT (Current Procedural Terminology)',color:'var(--green)',badge:'Outpatient Procedures',
+     simple:'5-digit numeric codes published by the AMA. Used to report physician services, outpatient procedures, and medical services across most non-inpatient settings.',
+     why:'CPT describes WHAT was done (the procedure). ICD-10-CM describes WHY (the diagnosis). Together, they complete a claim.',
+     confuse:'Students confuse CPT with HCPCS. CPT = physician services/procedures. HCPCS II = supplies, equipment, and items not in CPT.',
+     q:{q:'Which code set uses 5-digit numeric codes for outpatient procedures and physician services?',o:['ICD-10-CM','ICD-10-PCS','CPT','HCPCS Level II'],c:2,r:'CPT (Current Procedural Terminology) uses 5-digit numeric codes for outpatient and physician services. Published by the AMA.'}},
+    {id:'hcpcs',name:'HCPCS Level II',color:'var(--violet)',badge:'Supplies & Equipment',
+     simple:'Alphanumeric codes (letter + 4 digits) for items and services not found in CPT — including durable medical equipment, supplies, drugs, and ambulance services.',
+     why:'Medicare and Medicaid frequently require HCPCS Level II codes for billing non-CPT items.',
+     confuse:'HCPCS Level II is confused with CPT. CPT = procedures. HCPCS II = supplies/equipment/drugs not in CPT.',
+     q:{q:'Which code set would report the billing of a patient\'s wheelchair and replacement parts?',o:['CPT','ICD-10-CM','ICD-10-PCS','HCPCS Level II'],c:3,r:'Durable medical equipment like wheelchairs uses HCPCS Level II codes — not CPT (procedures) or ICD codes (diagnoses).'}},
+    {id:'diagptr',name:'Diagnosis Pointer',color:'var(--orange)',badge:'Claim Linking Tool',
+     simple:'A field on the CMS-1500 claim form (Box 24E) that uses letters (A, B, C, D) to LINK each procedure line to the diagnosis code(s) in Box 21 that justify that specific service.',
+     why:'It proves medical necessity — it shows the payer exactly which diagnosis supports each procedure. Incorrect pointers can cause claim denial.',
+     confuse:'Students confuse diagnosis pointer with place of service. Pointer = links diagnosis to procedure. POS = location of service.',
+     q:{q:'The diagnosis pointer on a claim is used to:',o:['Identify where a service was performed','Link a procedure code to the supporting diagnosis code','Report the number of service units','Add detail to a CPT code'],c:1,r:'The diagnosis pointer is the linking mechanism connecting each CPT procedure line to the applicable ICD-10-CM diagnosis code(s) on the claim.'}},
+    {id:'pos',name:'Place of Service (POS)',color:'var(--pink)',badge:'Location Identifier',
+     simple:'A 2-digit numeric code identifying WHERE a healthcare service was performed. Common codes: 11 = physician office, 21 = inpatient hospital, 22 = outpatient hospital, 23 = emergency room.',
+     why:'POS affects reimbursement rates and influences which code set is appropriate. It is a required field on CMS-1500 claims.',
+     confuse:'Students confuse POS with diagnosis pointer. POS = LOCATION. Diagnosis pointer = LINKING diagnoses to procedures.',
+     q:{q:'A patient is seen in a physician\'s office. Which place of service code typically applies?',o:['21 — Inpatient hospital','22 — Outpatient hospital','11 — Office','23 — Emergency department'],c:2,r:'POS 11 = physician office. This is the most common place of service code for outpatient visits.'}},
+    {id:'zcodes',name:'Z Codes',color:'var(--blue)',badge:'ICD-10-CM Z00–Z99',
+     simple:'ICD-10-CM codes in the Z category (Z00–Z99) that identify factors influencing health status and contact with health services. They cover encounters NOT for a current illness or injury.',
+     why:'CBCS may ask what Z codes "generally identify." They cover preventive visits, vaccinations, screenings, family history, social determinants of health, and other non-illness encounters.',
+     confuse:'Students think Z codes only mean preventive visits. Z codes cover a wide range: vaccination encounters, aftercare, status codes (like Z87 for personal history), and screening exams.',
+     q:{q:'A patient comes in for an annual wellness exam with no active illness. Which code category most likely represents the reason for this visit?',o:['A (infectious diseases)','J (respiratory conditions)','Z (factors influencing health status)','E (endocrine disorders)'],c:2,r:'Z codes capture encounters where the patient is NOT currently ill but seeks preventive care, health screening, or other non-illness-related services. Annual wellness exams use Z codes (e.g., Z00.00).'}},
+    {id:'nos',name:'NOS / NEC',color:'var(--yellow)',badge:'Coding Qualifiers',
+     simple:'"NOS" = Not Otherwise Specified — used when documentation does not specify further detail than what the code describes. "NEC" = Not Elsewhere Classified — used when a specific condition exists but no more fitting code is available.',
+     why:'These terms appear in code descriptions and help coders select the right level of specificity when full documentation is unavailable.',
+     confuse:'Students confuse NOS with NEC. NOS = unspecified by the documentation. NEC = a specific condition that doesn\'t fit any other specific code.',
+     q:{q:'A coder selects a code described as "unspecified" — which ICD-10-CM qualifier does this often reflect?',o:['NEC — Not elsewhere classified','NOS — Not otherwise specified','CPT unlisted code logic','Subcategory expansion'],c:1,r:'NOS (Not Otherwise Specified) = unspecified. When documentation doesn\'t support greater specificity, NOS codes are used. These are not ideal but are valid when that\'s all the documentation supports.'}},
+  ];
+  const el=document.getElementById('s4-terms-content');
+  const answered={};
+  el.innerHTML=terms.map((t,i)=>`
+    <div class="card" style="margin-bottom:16px;border-left:5px solid ${t.color}">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+        <span style="font-size:16px;font-weight:800;color:${t.color}">${t.name}</span>
+        <span class="badge" style="background:${t.color}1a;color:${t.color};border:1px solid ${t.color}30">${t.badge}</span>
+      </div>
+      <div class="acc"><div class="ah" onclick="tAcc(this)">📖 Simple Definition <span class="aa">▼</span></div><div class="ab">${t.simple}</div></div>
+      <div class="acc"><div class="ah" onclick="tAcc(this)">🎯 Why It's Tested <span class="aa">▼</span></div><div class="ab">${t.why}</div></div>
+      <div class="acc"><div class="ah" onclick="tAcc(this)">⚠️ What Students Confuse It With <span class="aa">▼</span></div><div class="ab">${t.confuse}</div></div>
+      <div style="margin-top:10px">
+        <p style="font-size:13px;font-weight:600;margin-bottom:9px">Quick Check: ${t.q.q}</p>
+        ${t.q.o.map((o,oi)=>`<button class="qo" id="s4q${i}-${oi}" onclick="ansGen(${i},${oi},${t.q.c},'s4fb${i}','${t.q.r}','s4q')">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}
+        <div class="fb" id="s4fb${i}"></div>
+      </div>
+    </div>`).join('');
+})();
+
+// ─── S5 PRINCIPLES ───
+(()=>{
+  const el=document.getElementById('s5-content');
+  const principles=[
+    {valid:true,stmt:'Code to the highest level of specificity supported by the documentation.',exp:'This is a core ICD-10-CM principle. You should not code a broad category when the documentation supports a more specific subcategory. However, you ALSO cannot code to a specificity level the documentation does not support — specificity flows from documentation.'},
+    {valid:false,stmt:'When in doubt, always start in the Tabular List and verify in the Index.',exp:'This is BACKWARDS. The correct principle is: ALWAYS start in the Alphabetic Index first, then confirm in the Tabular List. Starting in the tabular risks missing important index cross-references and notes.'},
+    {valid:true,stmt:'Signs and symptoms may be coded as the principal or first-listed diagnosis when a definitive diagnosis has not yet been established.',exp:'Valid. When no definitive diagnosis has been reached, the sign or symptom driving the encounter can be coded. This commonly occurs on a first visit before test results confirm a diagnosis.'},
+    {valid:false,stmt:'A sign or symptom should always be coded even when a confirmed diagnosis has been documented.',exp:'Invalid. When a definitive diagnosis is documented, signs and symptoms that are integral (routinely associated) to that condition are NOT coded separately. Code the confirmed diagnosis.'},
+    {valid:true,stmt:'Coding must be supported by the clinical documentation — you cannot assume or infer conditions not documented.',exp:'Valid principle. The coder is bound by what is actually documented. If a condition is not documented, it cannot be assumed or coded — even if the clinical picture strongly suggests it.'},
+    {valid:false,stmt:'The most specific-looking code is always the correct code to select.',exp:'Invalid. Specificity must be SUPPORTED by documentation. Selecting a highly specific code that the documentation does not justify is a coding error — even if the code appears to match the clinical situation.'},
+  ];
+  const qs=[
+    {q:'A patient presents with fever, cough, and shortness of breath. No definitive diagnosis is documented. What should be coded?',o:['Wait until a diagnosis is confirmed before coding anything','Code the signs and symptoms driving the encounter, since no definitive diagnosis has been established','Code the most likely diagnosis based on the symptoms','Code only the chief complaint'],c:1,r:'When no definitive diagnosis exists, signs and symptoms may be coded as the principal/first-listed diagnosis. This is a valid ICD-10-CM principle for outpatient coding.'},
+    {q:'A provider documents "Type 2 diabetes mellitus with diabetic neuropathy." The patient also has tingling in the feet. Should tingling be coded separately?',o:['Yes — always code every symptom listed','Yes — tingling feet is a separate diagnosis from diabetes','No — tingling in the feet is integral to diabetic neuropathy; code the confirmed diagnosis only','Yes — it adds medical necessity'],c:2,r:'When a definitive diagnosis is documented (T2DM with neuropathy), signs/symptoms integral to that diagnosis (tingling = neuropathy symptom) are NOT coded separately. Code the confirmed diagnosis.'},
+    {q:'Which of the following represents a valid ICD-10-CM coding principle?',o:['Always select the code with the most characters to ensure specificity','Code to the highest level of specificity supported by the documentation','Start coding in the Tabular List to find the right category, then confirm in the Index','A code\'s specificity may be inferred from clinical context even without direct documentation'],c:1,r:'Code to the highest level of specificity supported by documentation. The other options describe invalid or backwards processes.'},
+    {q:'A provider documents "abdominal pain." A diagnosis of appendicitis is confirmed in the same note. What is the correct coding approach?',o:['Code both abdominal pain and appendicitis','Code only abdominal pain since it was listed first','Code only the confirmed diagnosis (appendicitis); abdominal pain is integral','Code abdominal pain as primary and appendicitis as secondary'],c:2,r:'When a definitive diagnosis is established, symptoms that are integral to that diagnosis are not coded separately. Abdominal pain is a common symptom of appendicitis — code only the confirmed appendicitis.'},
+  ];
+  el.innerHTML=`
+    <h3 style="font-size:15px;font-weight:700;margin-bottom:14px;color:var(--blue)">⚖️ Valid or Invalid? — Sort the Principles</h3>
+    <div class="al al-vi" style="margin-bottom:14px">🧠 <span><strong>CBCS Exam Tip:</strong> "Which is a valid ICD-10-CM principle?" questions are common. Watch for answers that sound official but are actually backwards or incorrect.</span></div>
+    <div class="g2" style="align-items:start;margin-bottom:20px">
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--green);margin-bottom:8px">✅ Valid Principles</div>
+        ${principles.filter(p=>p.valid).map(p=>`<div class="hl hl-gr" style="margin-bottom:8px"><strong>✅</strong> ${p.stmt}<br><span style="font-size:11.5px;margin-top:4px;display:block;color:#374151">${p.exp}</span></div>`).join('')}
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--red);margin-bottom:8px">❌ Invalid / Trap Statements</div>
+        ${principles.filter(p=>!p.valid).map(p=>`<div class="hl hl-re" style="margin-bottom:8px"><strong>❌</strong> ${p.stmt}<br><span style="font-size:11.5px;margin-top:4px;display:block;color:#374151">${p.exp}</span></div>`).join('')}
+      </div>
+    </div>
+    <h3 style="font-size:15px;font-weight:700;margin-bottom:14px;color:var(--violet)">📝 Principle Practice Questions</h3>
+    ${qs.map((q,i)=>`<div class="card" style="margin-bottom:14px">
+      <p style="font-size:13px;font-weight:600;margin-bottom:10px">${i+1}. ${q.q}</p>
+      ${q.o.map((o,oi)=>`<button class="qo" id="s5q${i}-${oi}" onclick="ansGen(${i},${oi},${q.c},'s5fb${i}','${q.r}','s5q')">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}
+      <div class="fb" id="s5fb${i}"></div>
+    </div>`).join('')}`;
+})();
+
+// ─── S6 CATEGORY PRACTICE ───
+(()=>{
+  const qs=[
+    {q:'Which of the following is an ICD-10-CM category code?',o:['G51.0','J45.31','H10','N30.01'],c:2,r:'H10 = 3 characters (category). G51.0 = 4 characters (subcategory). J45.31 = 5 characters. N30.01 = 5 characters. Only H10 has exactly 3 characters, making it the category.'},
+    {q:'A coder sees code E11.42. What is the CATEGORY portion of this code?',o:['E','E1','E11','E11.4'],c:2,r:'The category = the first 3 characters = E11 (Type 2 diabetes mellitus). E11.42 is a subcategory adding complication detail (diabetic polyneuropathy).'},
+    {q:'Which code set has codes that are ALWAYS exactly 7 alphanumeric characters?',o:['ICD-10-CM','CPT','HCPCS Level II','ICD-10-PCS'],c:3,r:'ICD-10-PCS codes are always exactly 7 alphanumeric characters. ICD-10-CM codes range from 3–7 characters. CPT codes are 5-digit numeric. HCPCS II codes are letter + 4 digits.'},
+    {q:'A code description reads "Factors influencing health status and contact with health services." What letter does this chapter\'s codes begin with?',o:['A','E','J','Z'],c:3,r:'Z codes (Z00–Z99) represent factors influencing health status — preventive visits, screenings, family history, vaccination encounters, etc.'},
+    {q:'Which of the following adds specificity beyond the category level in ICD-10-CM?',o:['Using a Z code','Adding characters beyond the first 3','Selecting a code from a different chapter','Using a CPT modifier'],c:1,r:'Adding characters beyond the first 3 (the category) creates subcategories with greater clinical specificity. Characters 4–7 each add specific detail supported by documentation.'},
+    {q:'A student selects code J45.9 for a patient with unspecified asthma. J45 is the category. What principle applies?',o:['J45.9 adds specificity beyond the category — use the most specific code supported','J45 is sufficient — never use subcategories','J45.9 is the same as the category','Use J45 whenever the patient has asthma'],c:0,r:'J45.9 (unspecified asthma, 4 characters) is more specific than J45 (category, 3 characters). However, you should use the most specific code the documentation supports — if the type is not documented, J45.9 or similar "unspecified" subcategory is appropriate.'},
+  ];
+  const el=document.getElementById('s6-content');
+  const answered={};
+  el.innerHTML=`<h3 style="font-size:15px;font-weight:700;margin-bottom:14px">🔎 Category & Code Set Practice</h3>`+
+  qs.map((q,i)=>`<div class="card" style="margin-bottom:14px;border-left:4px solid var(--blue)">
+    <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px">
+      <span class="step-n">${i+1}</span>
+      <span style="font-size:13px;font-weight:600">${q.q}</span>
+    </div>
+    ${q.o.map((o,oi)=>`<button class="qo" id="s6q${i}-${oi}" onclick="ansGen(${i},${oi},${q.c},'s6fb${i}','${q.r}','s6q')">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}
+    <div class="fb" id="s6fb${i}"></div>
+  </div>`).join('');
+})();
+
+// ─── S7 CASE MINI LAB ───
+(()=>{
+  const cases=[
+    {n:1,color:'var(--teal)',
+     scenario:'A 45-year-old patient presents with facial drooping, inability to close the left eye, and loss of taste on the affected side. The provider examines the patient and documents a definitive diagnosis of Bell\'s palsy. The note also lists "left facial weakness" as a symptom.',
+     q:'Which coding approach is correct?',
+     o:["Code both Bell's palsy AND left facial weakness — both are documented",
+        "Code only Bell's palsy (G51.0) — facial weakness is integral to Bell's palsy and should not be coded separately",
+        "Code only left facial weakness — it is the presenting symptom and takes priority",
+        "Code Bell's palsy only if no CPT code is provided"],
+     c:1,
+     r:"Bell's palsy (G51.0) is a confirmed, definitive diagnosis. Left facial weakness is a symptom integral to Bell's palsy. When a confirmed diagnosis is documented, you code that diagnosis — not the integral symptoms separately.",
+     trap:"Students are tempted to code both because 'both are documented.' The key principle: confirmed diagnosis supersedes integral symptoms.",
+     lens:"The test writer lists the symptom AND the diagnosis on purpose — to see if you know that definitive diagnoses take over from their associated symptoms.",
+     clue:"The phrase 'definitive diagnosis' in the scenario is your trigger: code the confirmed diagnosis only."},
+    {n:2,color:'var(--blue)',
+     scenario:'A new patient presents with fatigue, weight gain, cold intolerance, and bradycardia. Lab results are ordered but results are not yet available. The provider documents: "Likely hypothyroidism — pending labs."',
+     q:'What should be coded for this outpatient encounter?',
+     o:['Code hypothyroidism because the provider says "likely"',
+        'Code only the symptoms (fatigue, weight gain, cold intolerance, bradycardia) because no definitive diagnosis is confirmed',
+        'Do not code anything until labs return',
+        'Code hypothyroidism and all the symptoms together'],
+     c:1,
+     r:'This is an outpatient encounter. The diagnosis is still UNCERTAIN ("likely… pending labs"). In outpatient coding, uncertain diagnoses (probable, suspected, likely) are NOT coded. Code the signs and symptoms that brought the patient in.',
+     trap:'"Likely" sounds almost certain. Students often code the provisional diagnosis. In OUTPATIENT coding, "likely" = NOT confirmed = code the symptoms.',
+     lens:'The phrase "pending labs" and "likely" are the key signals. This is a classic outpatient coding scenario where symptoms are correct and the probable diagnosis is not.',
+     clue:'The words "pending labs" and "likely" signal that no confirmed diagnosis exists yet.'},
+    {n:3,color:'var(--violet)',
+     scenario:'The billing coder receives a claim. In Box 21 (diagnosis codes), the coder sees three diagnoses listed: A=E11.65, B=J45.31, C=N30.00. In Box 24E (line item pointer), procedure code 99213 has a pointer of "A,B." What does this tell the payer?',
+     q:'What does the diagnosis pointer "A,B" for procedure 99213 indicate?',
+     o:['The patient has 3 diagnoses and all apply to all services',
+        'The office visit (99213) is medically necessary because of diagnoses A (T2DM with hyperglycemia) and B (mild persistent asthma with exacerbation)',
+        'The billing amount is $99,213',
+        'The patient should be referred to a specialist'],
+     c:1,
+     r:'The diagnosis pointer links specific procedure lines to the diagnoses that justify them. Pointer "A,B" for CPT 99213 tells the payer: this visit was performed due to diagnoses A and B. It is a medical necessity link, not a financial or referral field.',
+     trap:'Students may be confused by the "A,B,C" letter format and think these are code categories. They are CLAIM FORM REFERENCES pointing to the diagnosis list.',
+     lens:'This question tests whether you understand how the diagnosis pointer works on a real claim — pure medical billing knowledge used in CBCS-style reasoning.',
+     clue:'Box 21 = where diagnoses are listed. Box 24E = where each procedure line points back to its justifying diagnosis.'},
+    {n:4,color:'var(--orange)',
+     scenario:'A patient is seen in the emergency department. The provider documents: "Patient presents with chest pain and shortness of breath. After evaluation, acute myocardial infarction confirmed. Patient admitted to inpatient hospital." Outpatient claim for the ED visit is being coded.',
+     q:'For the outpatient ED visit coding, which diagnosis should be reported as the primary/first-listed diagnosis?',
+     o:['Chest pain — it was the presenting symptom','Shortness of breath — it was also a presenting symptom','Acute myocardial infarction — the confirmed diagnosis','Both chest pain and shortness of breath, not the AMI'],
+     c:2,
+     r:'Even for an outpatient/ED visit, when a CONFIRMED diagnosis is established during that encounter, the confirmed diagnosis (AMI) is coded — not the symptoms. Chest pain and shortness of breath are integral to AMI.',
+     trap:'Students think: "It started as an outpatient visit with symptoms, so code symptoms." But when a confirmed diagnosis is reached during that same encounter, it takes over.',
+     lens:'The scenario traps students who remember the "code symptoms outpatient" rule but misapply it when a confirmed diagnosis IS documented in the same note.',
+     clue:'"Confirmed" is your signal word — when present, code the confirmed diagnosis.'},
+  ];
+  const el=document.getElementById('s7-content');
+  const answered={};
+  el.innerHTML=cases.map((c,i)=>`<div class="card" style="margin-bottom:20px;border-top:5px solid ${c.color}">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <span class="badge" style="background:${c.color}1a;color:${c.color};border:1px solid ${c.color}30">Case ${c.n}</span>
+    </div>
+    <div class="note-box" style="border-left-color:${c.color}"><div class="note-lbl">Clinical Scenario</div>${c.scenario}</div>
+    <p style="font-size:13px;font-weight:600;margin-bottom:10px">${c.q}</p>
+    ${c.o.map((o,oi)=>`<button class="qo" id="s7q${i}-${oi}" onclick="ansS7(${i},${oi})">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}
+    <div class="fb" id="s7fb${i}"></div>
+    <div class="rv" id="s7rv${i}">
+      <div class="g2" style="gap:8px;margin-top:8px">
+        <div class="hl hl-ye"><button class="trap-btn" style="cursor:default">🪤 Trap Alert</button><br><span style="font-size:12px;margin-top:4px;display:block">${c.trap}</span></div>
+        <div class="hl hl-vi"><button class="lens-btn" style="cursor:default">🔭 Designer\'s Lens</button><br><span style="font-size:12px;margin-top:4px;display:block">${c.lens}</span></div>
+      </div>
+      <div class="hl hl-te" style="margin-top:8px"><strong>🔑 What clue mattered most:</strong> ${c.clue}</div>
+    </div>
+  </div>`).join('');
+  window.ansS7=function(qi,chosen){
+    if(answered[qi])return;answered[qi]=true;
+    const c=cases[qi];
+    document.querySelectorAll(`[id^="s7q${qi}-"]`).forEach(b=>b.disabled=true);
+    const fb=document.getElementById('s7fb'+qi);
+    const rv=document.getElementById('s7rv'+qi);
+    if(chosen===c.c){document.getElementById(`s7q${qi}-${chosen}`).classList.add('cor');fb.className='fb fb-c';fb.innerHTML='✅ <strong>Correct!</strong> '+c.r;addScore(8);}
+    else{document.getElementById(`s7q${qi}-${chosen}`).classList.add('wrg');document.getElementById(`s7q${qi}-${c.c}`).classList.add('cor');fb.className='fb fb-w';fb.innerHTML='❌ <strong>Not quite.</strong> '+c.r;}
+    setTimeout(()=>rv.classList.add('open'),400);
+  };
+})();
+
+// ─── S8 TRAP LAB ───
+(()=>{
+  const traps=[
+    {trap:'Trap 1: Thinking category = 2 characters',
+     wrong:'Students guess "first 2 characters" because that\'s how many make up the letters in some code systems, or they confuse it with CMS place of service codes.',
+     right:'The ICD-10-CM category is ALWAYS the first 3 characters. Every time. No exceptions.',
+     signal:'Count carefully. If a question asks about ICD-10-CM category structure, the answer is always 3.',
+     q:{q:'Which of the following correctly describes an ICD-10-CM category code?',o:['The first 2 characters of any code','The first 3 characters of any code','Any 5-character code','The 7th character of a code'],c:1,r:'ICD-10-CM categories are defined by the first 3 characters. This is one of the most directly and repeatedly tested facts on the CBCS.'}},
+    {trap:'Trap 2: Confusing ICD-10-CM and ICD-10-PCS',
+     wrong:'"They both say ICD-10 — they must be the same thing." Students think both are used for the same purpose in all settings.',
+     right:'CM = Clinical Modification = DIAGNOSES, all settings. PCS = Procedure Coding System = INPATIENT PROCEDURES only.',
+     signal:'If a question mentions an inpatient hospital procedure needing a code, and ICD-10-PCS is an answer — that\'s likely correct. If it\'s a diagnosis or outpatient setting, it\'s ICD-10-CM + CPT.',
+     q:{q:'Which code set would be used to code a laparoscopic appendectomy performed in a hospital inpatient setting?',o:['ICD-10-CM','CPT','HCPCS Level II','ICD-10-PCS'],c:3,r:'Inpatient hospital procedures use ICD-10-PCS. CPT is for outpatient/physician procedures. ICD-10-CM codes diagnoses. HCPCS II covers supplies and equipment.'}},
+    {trap:'Trap 3: Confusing diagnosis pointer with place of service',
+     wrong:'Students see "pointer" and think of pointing to a location — they confuse it with place of service.',
+     right:'Diagnosis pointer = connector on the claim linking procedure to diagnosis. Place of service = location code (2-digit number).',
+     signal:'If the question mentions "linking diagnosis to procedure" or "medical necessity connection" → diagnosis pointer. If it asks about WHERE → place of service.',
+     q:{q:'The diagnosis pointer on a CMS-1500 claim is used to:',o:['Identify the location where a service was performed','Link each procedure code to its supporting diagnosis codes','Report the modifier for a procedure','Identify the payer type'],c:1,r:'The diagnosis pointer connects each CPT line to the relevant ICD-10-CM diagnosis in Box 21 — it is a linking/justification tool, not a location identifier.'}},
+    {trap:'Trap 4: Coding a symptom when a confirmed diagnosis exists',
+     wrong:'Students think "list everything documented." They code the symptom AND the confirmed diagnosis.',
+     right:'When a CONFIRMED diagnosis is documented, symptoms integral to that diagnosis are NOT coded separately.',
+     signal:'Look for the words "confirmed," "definitive diagnosis," or "diagnosed as." Those words mean: code the diagnosis, not the leading symptoms.',
+     q:{q:'A note reads: "Patient presents with joint pain and swelling. Diagnosed with rheumatoid arthritis." What should be coded?',o:['Joint pain, joint swelling, and rheumatoid arthritis all together','Only joint pain (chief complaint)','Only rheumatoid arthritis — joint pain and swelling are integral symptoms','Joint swelling and rheumatoid arthritis only'],c:2,r:'Rheumatoid arthritis is the confirmed diagnosis. Joint pain and swelling are integral symptoms of RA — they are not coded separately. Code the confirmed diagnosis only.'}},
+    {trap:'Trap 5: Thinking "most specific" always = correct',
+     wrong:'Students pick the longest code or the one that sounds most detailed, even when documentation doesn\'t support it.',
+     right:'Specificity must match what the documentation actually says. Overcoding to a level not supported by documentation is a compliance error.',
+     signal:'Before selecting a specific subcategory, ask: "Does the note actually say this?" If not — step back to the less specific option.',
+     q:{q:'A provider documents "diabetes mellitus" with no additional detail. A student selects code E11.42 (T2DM with diabetic polyneuropathy). What error did the student make?',o:['The student should have used ICD-10-PCS instead','The student coded to a level of specificity not supported by the documentation','The student should have used only 3 characters','The student used the wrong chapter'],c:1,r:'E11.42 requires documentation of T2DM AND diabetic polyneuropathy. The note only says "diabetes mellitus." Overcoding to specificity not supported by documentation is incorrect. Use the most specific code the documentation actually supports.'}},
+    {trap:'Trap 6: Misreading Z code usage',
+     wrong:'Students think Z codes only mean "preventive visit" or "no diagnosis." They are confused when Z codes appear in unexpected scenarios.',
+     right:'Z codes cover a BROAD range: preventive visits (Z00), vaccinations (Z23), personal/family history (Z80–Z87), aftercare (Z42–Z51), social determinants of health, and many more.',
+     signal:'Anything that is NOT a disease, injury, or symptom — but still represents a reason for contact with healthcare — is likely a Z code.',
+     q:{q:'A patient comes in because they are a known carrier of a genetic mutation and has concerns about family cancer risk. Which code category would apply?',o:['A (infectious disease)','F (mental health)','Z (factors influencing health status, including genetic susceptibility)','J (respiratory conditions)'],c:2,r:'Z codes (Z00–Z99) cover many health-related encounters that are not diseases or injuries — including genetic counseling and carrier status, family history, and health screening.'}},
+  ];
+  const el=document.getElementById('s8-content');
+  const answered={};
+  el.innerHTML=traps.map((t,i)=>`<div class="card" style="margin-bottom:18px;border-top:5px solid var(--red)">
+    <div class="ct" style="color:var(--red)">🪤 ${t.trap}</div>
+    <div class="g2" style="margin-bottom:12px;gap:8px">
+      <div class="hl hl-re"><strong>❌ Why students fall for it:</strong><br><span style="font-size:12px">${t.wrong}</span></div>
+      <div class="hl hl-gr"><strong>✅ Correct understanding:</strong><br><span style="font-size:12px">${t.right}</span></div>
+    </div>
+    <div class="hl hl-ye" style="margin-bottom:12px"><strong>🔦 Signal phrase to watch:</strong> ${t.signal}</div>
+    <p style="font-size:13px;font-weight:600;margin-bottom:10px">${t.q.q}</p>
+    ${t.q.o.map((o,oi)=>`<button class="qo" id="s8q${i}-${oi}" onclick="ansGen(${i},${oi},${t.q.c},'s8fb${i}','${t.q.r}','s8q')">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}
+    <div class="fb" id="s8fb${i}"></div>
+  </div>`).join('');
+})();
+
+// ─── ARENA ───
+const arenaBank=[
+  {q:'The first 3 characters of an ICD-10-CM code represent the:',o:['Full billable code','Category','Subcategory','Placeholder'],c:1,r:'First 3 characters = CATEGORY. Always. This is the single most tested ICD structure fact.',trap:'Students guess 4 because "more seems more specific" — 3 is the category, no more, no less.'},
+  {q:'ICD-10-PCS is used for which of the following?',o:['Diagnosis coding in physician offices','Outpatient surgical procedures','Inpatient hospital procedure coding','Durable medical equipment billing'],c:2,r:'ICD-10-PCS = inpatient hospital procedures only.',trap:'Students confuse CM and PCS because both say "ICD-10."'},
+  {q:'A patient presents with shortness of breath. Pneumonia is confirmed in the same visit. What is coded?',o:['Shortness of breath only','Both shortness of breath and pneumonia','Pneumonia only — SOB is integral to the confirmed diagnosis','Neither — wait for chest X-ray results'],c:2,r:'Confirmed diagnosis (pneumonia) = code it. Integral symptoms (SOB) are not coded separately.',trap:'Students want to code everything documented.'},
+  {q:'Which code set uses 5-digit numeric codes for physician and outpatient services?',o:['ICD-10-CM','ICD-10-PCS','HCPCS Level II','CPT'],c:3,r:'CPT (Current Procedural Terminology) = 5-digit numeric codes for outpatient/physician services.',trap:'Students confuse HCPCS Level II (alpha + 4 digits) with CPT (5 digits).'},
+  {q:'A diagnosis pointer on a claim form is used to:',o:['Report where care was provided','Connect a procedure code to its justifying diagnosis code','Add detail to a CPT code','Identify the number of service days'],c:1,r:'Diagnosis pointer = linking tool. Connects each CPT line to the diagnoses that medically justify it.',trap:'Students confuse pointer with place of service because both relate to claim fields.'},
+  {q:'Which of the following correctly identifies an ICD-10-CM category code?',o:['J45.31','E11.65','G51','N30.01'],c:2,r:'G51 = 3 characters = category. All others have 4 or 5 characters (subcategories).',trap:'Students may choose J45.31 because it looks familiar. Count the characters before deciding.'},
+  {q:'Z codes in ICD-10-CM generally identify:',o:['Injury codes only','Inpatient procedure codes','Factors influencing health status and health service encounters','Emergency department diagnoses only'],c:2,r:'Z codes (Z00–Z99) = encounters not primarily for illness/injury — preventive, aftercare, history, screenings, social factors.',trap:'Students think Z codes = only "no diagnosis." Z codes cover a wide range of non-illness encounters.'},
+  {q:'A patient is seen for a suspected UTI but no culture results are available. The provider writes "possible UTI." For outpatient coding, what is coded?',o:['Urinary tract infection — the probable diagnosis','The symptoms driving the visit (frequency, dysuria, etc.)','Both the UTI and symptoms','Nothing until culture results return'],c:1,r:'In OUTPATIENT coding, "possible" or "suspected" diagnoses are NOT coded. Code the signs/symptoms instead.',trap:'Students code the probable diagnosis not realizing this rule applies to outpatient encounters.'},
+  {q:'NOS in ICD-10-CM means:',o:['Not Otherwise Specified — documentation does not provide further detail','Not Elsewhere Classified — no specific code exists','Numerically Ordered Subcategory','Normal Observation Status'],c:0,r:'NOS = Not Otherwise Specified. Used when the documentation doesn\'t specify further. NEC = Not Elsewhere Classified (different meaning).',trap:'Students confuse NOS and NEC. NOS = documentation unspecified. NEC = specific but no exact code exists.'},
+  {q:'Code E11 represents the category for Type 2 diabetes mellitus. Code E11.42 adds diabetic polyneuropathy detail. E11.42 is an example of a:',o:['Category code','Placeholder code','Subcategory code with greater specificity','ICD-10-PCS code'],c:2,r:'E11.42 = 5 characters = subcategory. It adds clinical specificity beyond the 3-character category (E11).',trap:'Students may still call it "category" because they only focus on the E11 portion.'},
+  {q:'A modifier in medical billing is best described as:',o:['A diagnosis code that modifies the patient\'s condition','A 2-character code added to a CPT code to add detail about a procedure','A ICD-10-CM category for surgical complications','A HCPCS supply code'],c:1,r:'Modifiers are 2-character additions to CPT or HCPCS codes — they add clarifying detail without changing the code definition.',trap:'Students think modifiers apply to diagnosis codes. They apply to PROCEDURE codes.'},
+  {q:'Which scenario correctly requires a Z code?',o:['A patient with confirmed Type 2 diabetes','A patient presenting with acute chest pain','A patient coming in for an annual preventive wellness exam with no active illness','A patient with bacterial pneumonia'],c:2,r:'Annual wellness exam with no active illness = Z code (e.g., Z00.00). Z codes are for non-illness encounters.',trap:'Students think all encounters need disease codes. Z codes serve non-illness encounters.'},
+  {q:'What is the maximum number of characters in an ICD-10-CM code?',o:['3','5','6','7'],c:3,r:'ICD-10-CM codes range from 3 to 7 characters. 7 is the maximum.',trap:'Students guess 5 or 6. Always: 3 minimum, 7 maximum.'},
+  {q:'Place of service code 11 identifies which location?',o:['Inpatient hospital','Emergency department','Physician office','Outpatient hospital'],c:2,r:'POS 11 = Physician office — the most common place of service code in outpatient billing.',trap:'Students confuse POS 11 (office) with POS 21 (inpatient hospital).'},
+  {q:'In ICD-10-CM, the first character of every code is always:',o:['A number','A letter','A Roman numeral','An X placeholder'],c:1,r:'The first character of every ICD-10-CM code is ALWAYS a letter. Characters 2–3 are numbers.',trap:'Students think numbers start ICD-10-CM. Letters start it. Numbers start ICD-10-PCS sections.'},
+  {q:'A claim shows CPT 93000 with pointer "C." This means:',o:['The EKG was performed 3 times','Diagnosis C (from Box 21) medically justifies the EKG (93000)','The patient has 3 diagnoses','The CPT code is invalid'],c:1,r:'Diagnosis pointer "C" means the third diagnosis listed in Box 21 is the medical necessity justification for CPT 93000.',trap:'Students see "C" and think it\'s a category or count. It\'s a claim reference letter pointing to a diagnosis.'},
+  {q:'Which ICD-10-CM principle is INVALID?',o:['Code to the highest level of specificity the documentation supports','Signs and symptoms may be coded when no definitive diagnosis is established','Start in the Tabular List when looking up a code — then confirm in the Index','Coding must be based on documentation'],c:2,r:'You should ALWAYS start in the ALPHABETIC INDEX first, then verify in the Tabular List. Starting in the Tabular is backwards and risks missing important cross-references.',trap:'Students think the Tabular List is the primary tool. The Index is FIRST. Always.'},
+  {q:'A patient receives a flu vaccine at a physician\'s office — no illness present. Which code family applies to the reason for the visit?',o:['A (infectious disease)','Z (factors influencing health status — vaccination encounter)','J (respiratory conditions)','E (endocrine and metabolic)'],c:1,r:'A vaccination encounter with no illness = Z code (Z23 = Encounter for immunization). The Z family handles preventive and wellness service encounters.',trap:'Students code influenza (J codes) because they see "flu." But vaccination without illness = Z code.'},
+  {q:'ICD-10-CM and ICD-10-PCS are similar in name but different because:',o:['They both code diagnoses but for different settings','CM codes diagnoses; PCS codes inpatient procedures — completely different purposes','PCS is for outpatient; CM is for inpatient','They are interchangeable in hospital settings'],c:1,r:'CM = diagnoses (all settings). PCS = inpatient hospital procedures only. Not interchangeable.',trap:'The shared "ICD-10" prefix confuses students into thinking they work the same way.'},
+  {q:'The placeholder X in ICD-10-CM is used when:',o:['A code has too many characters','An empty character position must be filled to allow a required 7th character','A code belongs to Chapter 10','The provider did not document the laterality'],c:1,r:'Placeholder X fills empty character positions when a 7th character is required but positions 4–6 are not applicable to that code.',trap:'Students think X means something clinical. It is purely a structural placeholder with no clinical meaning.'},
+];
+
+let arenaState={};
+function startArena(mode){
+  const count=mode==='quick'?10:20;
+  const shuffled=[...arenaBank].sort(()=>Math.random()-.5).slice(0,count);
+  arenaState={qs:shuffled,current:0,score:0,streak:0,maxStreak:0,wrong:[],timer:null,timeLeft:20};
+  document.getElementById('s9-lobby').style.display='none';
+  document.getElementById('s9-arena').style.display='block';
+  showArenaQ();
+}
+function showArenaQ(){
+  const s=arenaState;
+  if(s.current>=s.qs.length){showArenaSummary();return;}
+  const q=s.qs[s.current];
+  const pct=(s.current/s.qs.length*100).toFixed(0);
+  document.getElementById('s9-arena').innerHTML=`
+    <div class="arena">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+        <div class="streak-badge">🔥 Streak: <strong>${s.streak}</strong></div>
+        <div style="font-size:12px;opacity:.8">Question ${s.current+1} of ${s.qs.length}</div>
+        <div class="streak-badge">✅ Score: <strong>${s.score}</strong></div>
+      </div>
+      <div class="pw" style="background:rgba(255,255,255,.2);margin-bottom:16px"><div class="pb" style="width:${pct}%;background:#fff"></div></div>
+      <div style="text-align:center;margin-bottom:10px">
+        <div class="timer-ring" style="--pct:${(s.timeLeft/20*100).toFixed(0)}%">
+          <div class="timer-inner" id="arena-timer">${s.timeLeft}</div>
+        </div>
+      </div>
+      <div class="arena-q">${q.q}</div>
+      ${q.o.map((o,oi)=>`<button class="arena-opt" id="ao-${oi}" onclick="ansArena(${oi})">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}
+      <div class="arena-fb" id="arena-fb"></div>
+    </div>`;
+  clearInterval(arenaState.timer);
+  arenaState.timeLeft=20;
+  arenaState.timer=setInterval(()=>{
+    arenaState.timeLeft--;
+    const el=document.getElementById('arena-timer');
+    if(el)el.textContent=arenaState.timeLeft;
+    const ring=el?.closest('.timer-ring');
+    if(ring)ring.style.setProperty('--pct',(arenaState.timeLeft/20*100).toFixed(0)+'%');
+    if(arenaState.timeLeft<=0){clearInterval(arenaState.timer);timeoutArena();}
+  },1000);
+}
+function ansArena(chosen){
+  clearInterval(arenaState.timer);
+  const s=arenaState;
+  const q=s.qs[s.current];
+  document.querySelectorAll('.arena-opt').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('arena-fb');
+  if(chosen===q.c){
+    document.getElementById('ao-'+chosen).classList.add('a-cor');
+    s.score++;s.streak++;if(s.streak>s.maxStreak)s.maxStreak=s.streak;
+    fb.className='arena-fb show';fb.innerHTML=`✅ <strong>Correct!</strong> ${q.r}<br><span style="color:#fde047;font-size:11px">🔦 Trap: ${q.trap}</span>`;addScore(5);
+  } else {
+    document.getElementById('ao-'+chosen).classList.add('a-wrg');
+    document.getElementById('ao-'+q.c).classList.add('a-cor');
+    s.streak=0;s.wrong.push({...q,chosen});
+    fb.className='arena-fb show';fb.innerHTML=`❌ <strong>Not quite.</strong> ${q.r}<br><span style="color:#fca5a5;font-size:11px">🔦 Trap: ${q.trap}</span>`;
+  }
+  setTimeout(()=>{s.current++;showArenaQ();},2200);
+}
+function timeoutArena(){
+  const s=arenaState;
+  const q=s.qs[s.current];
+  document.querySelectorAll('.arena-opt').forEach(b=>b.disabled=true);
+  document.getElementById('ao-'+q.c).classList.add('a-cor');
+  s.streak=0;s.wrong.push({...q,chosen:-1});
+  const fb=document.getElementById('arena-fb');
+  fb.className='arena-fb show';fb.innerHTML=`⏱️ <strong>Time\'s up!</strong> Correct answer: ${String.fromCharCode(65+q.c)}. ${q.r}`;
+  setTimeout(()=>{s.current++;showArenaQ();},2200);
+}
+function showArenaSummary(){
+  const s=arenaState;
+  const pct=Math.round(s.score/s.qs.length*100);
+  const grade=pct>=85?'🎉 Excellent!':pct>=70?'👍 Good Work!':'📚 Keep Practicing!';
+  document.getElementById('s9-arena').innerHTML=`
+    <div class="arena" style="text-align:center">
+      <div style="font-size:42px;margin-bottom:10px">${pct>=85?'🏆':pct>=70?'🌟':'📚'}</div>
+      <h3 style="font-size:24px;font-weight:800;margin-bottom:6px">${grade}</h3>
+      <div style="font-size:42px;font-weight:800;font-family:'Fira Mono',monospace;margin:10px 0">${s.score}/${s.qs.length}</div>
+      <div style="font-size:14px;opacity:.85;margin-bottom:8px">${pct}% accuracy &nbsp;|&nbsp; 🔥 Best streak: ${s.maxStreak}</div>
+      ${s.wrong.length>0?`<div style="margin:14px 0;font-size:12.5px;opacity:.8">${s.wrong.length} question${s.wrong.length>1?'s':''} to review below</div>`:'<div style="margin:14px 0;color:#86efac;font-size:13px">Perfect score! All questions answered correctly.</div>'}
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn" style="background:#fff;color:#1e3a8a" onclick="startArena('full')">🔄 New Challenge</button>
+        <button class="btn" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)" onclick="retryWrong()">🔁 Retry Missed Only</button>
+        <button class="btn" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)" onclick="document.getElementById('s9-lobby').style.display='block';document.getElementById('s9-arena').style.display='none'">← Back to Lobby</button>
+      </div>
+    </div>
+    ${s.wrong.length>0?`<div style="margin-top:18px"><h3 style="font-size:15px;font-weight:700;margin-bottom:12px;color:var(--red)">Review Missed Questions</h3>${s.wrong.map(w=>`<div class="card" style="margin-bottom:10px;border-left:4px solid var(--red)">
+      <p style="font-size:13px;font-weight:600;margin-bottom:8px">${w.q}</p>
+      <div class="hl hl-gr"><strong>✅ Correct:</strong> ${String.fromCharCode(65+w.c)}. ${w.o[w.c]}</div>
+      <div class="hl hl-bl" style="margin-top:6px"><strong>Rationale:</strong> ${w.r}</div>
+    </div>`).join('')}</div>`:''}`;
+}
+function retryWrong(){
+  if(!arenaState.wrong.length)return;
+  arenaState.qs=[...arenaState.wrong];
+  arenaState.current=0;arenaState.score=0;arenaState.streak=0;arenaState.wrong=[];
+  showArenaQ();
+}
+
+// ─── QUIZ 35 ───
+const qzQs=[
+  {q:'An ICD-10-CM category code is represented by:',o:['The first 2 characters','The first 3 characters','The first 4 characters','The entire code regardless of length'],c:1,r:'The first 3 characters ALWAYS identify the ICD-10-CM category. This is one of the single most tested facts on the CBCS exam.'},
+  {q:'ICD-10-CM is primarily used to report:',o:['Inpatient hospital procedures','Diagnoses, symptoms, and reasons for healthcare encounters','Outpatient surgical procedures','Durable medical equipment'],c:1,r:'ICD-10-CM reports WHY the patient received care — diagnoses and clinical reasons. Procedures use CPT (outpatient) or ICD-10-PCS (inpatient).'},
+  {q:'ICD-10-PCS differs from ICD-10-CM because ICD-10-PCS:',o:['Is used in all healthcare settings','Is used only for diagnosis coding','Is used for hospital inpatient procedure coding','Has codes ranging from 3 to 7 characters'],c:2,r:'ICD-10-PCS = inpatient hospital procedures only. Always 7 characters. ICD-10-CM is for diagnoses across all settings.'},
+  {q:'Which of the following code sets uses 5-digit numeric codes published by the American Medical Association?',o:['ICD-10-CM','ICD-10-PCS','CPT','HCPCS Level II'],c:2,r:'CPT (Current Procedural Terminology) = 5-digit numeric codes, published by AMA, for outpatient/physician services.'},
+  {q:'HCPCS Level II codes are used primarily for:',o:['Diagnosis coding','Physician office visits','Supplies, equipment, drugs, and non-CPT services','Inpatient surgical procedures'],c:2,r:'HCPCS Level II uses letter + 4 digits for supplies, DME, ambulance, drugs, and other non-CPT items — commonly required for Medicare/Medicaid claims.'},
+  {q:'A diagnosis pointer on a claim form links:',o:['The date of service to the payer','Each procedure code to its supporting diagnosis code','The referring provider to the billing provider','The patient\'s insurance ID to the provider NPI'],c:1,r:'The diagnosis pointer connects CPT procedure lines to the ICD-10-CM diagnosis codes that justify them — proving medical necessity.'},
+  {q:'Place of service code 21 typically identifies:',o:['Physician office','Urgent care','Inpatient hospital','Outpatient hospital department'],c:2,r:'POS 21 = inpatient hospital. POS 11 = office. POS 22 = outpatient hospital. POS 23 = emergency department.'},
+  {q:'Which statement is a VALID ICD-10-CM coding principle?',o:['Always start coding in the Tabular List first','Code the most specific-looking code regardless of documentation','Code to the highest level of specificity supported by the documentation','Code signs and symptoms even when a confirmed diagnosis is present'],c:2,r:'Coding to the highest supported level of specificity is a core valid principle. Starting in the Tabular (not Index) is backwards. Overcoding beyond documentation is invalid. Integral symptoms are not coded when a confirmed diagnosis exists.'},
+  {q:'Z codes in ICD-10-CM are generally used for:',o:['Emergency diagnoses only','Surgical complication reporting','Factors influencing health status including preventive and wellness encounters','Infectious disease diagnoses'],c:2,r:'Z codes (Z00–Z99) cover non-illness encounters: preventive visits, vaccinations, family/personal history, aftercare, social determinants, and more.'},
+  {q:'NOS in an ICD-10-CM code description means:',o:['Not Otherwise Scheduled','Not Otherwise Specified — documentation doesn\'t provide further detail','Not Ordinarily Submitted','No Other System applicable'],c:1,r:'NOS = Not Otherwise Specified. Used when the documentation does not support a more specific code. NEC (Not Elsewhere Classified) is a different qualifier.'},
+  {q:'Code G51 (facial nerve disorders) is what type of ICD-10-CM code?',o:['Full subcategory code','A 3-character category code','An ICD-10-PCS code','A Z code'],c:1,r:'G51 = 3 characters = category code. It represents the facial nerve disorder family. G51.0 (Bell\'s palsy) would be a subcategory with greater specificity.'},
+  {q:'A patient is diagnosed with Bell\'s palsy and also has facial weakness documented. How should this be coded?',o:["Code both Bell's palsy and facial weakness separately","Code only facial weakness — it's the presenting symptom","Code only Bell's palsy — facial weakness is integral to the confirmed diagnosis","Code neither — Bell's palsy requires a specialist referral"],c:2,r:"Bell's palsy (G51.0) is the confirmed diagnosis. Facial weakness is integral to it. Integral symptoms are not coded separately when a confirmed definitive diagnosis exists."},
+  {q:'What does the 7th character "A" typically indicate in ICD-10-CM injury codes?',o:['Aftercare encounter','Initial encounter for that injury','Adult patient','Ambulatory setting'],c:1,r:'7th character A = initial encounter (the first time the patient receives definitive treatment for this injury). D = subsequent encounter. S = sequela.'},
+  {q:'For outpatient coding, a "probable" or "suspected" diagnosis should be:',o:['Coded as if confirmed','Coded only if the patient was admitted','Not coded — code the signs and symptoms instead','Coded with a Z code prefix'],c:2,r:'In OUTPATIENT coding, uncertain diagnoses (probable, suspected, possible) are NOT coded. Code the signs and symptoms driving the visit instead.'},
+  {q:'Code E11.65 represents "Type 2 diabetes mellitus with hyperglycemia." What is the CATEGORY of this code?',o:['E','E1','E11','E11.6'],c:2,r:'Category = first 3 characters = E11. This represents the entire Type 2 diabetes family. E11.65 is a subcategory adding complication detail.'},
+  {q:'Which code set would be reported for a total knee arthroplasty performed during a hospital inpatient admission?',o:['CPT','HCPCS Level II','ICD-10-CM','ICD-10-PCS'],c:3,r:'Inpatient hospital procedures = ICD-10-PCS. Outpatient procedures use CPT. ICD-10-CM codes the diagnosis, not the procedure.'},
+  {q:'In ICD-10-CM, the placeholder "X" is used because:',o:['X indicates unknown diagnosis','It fills an empty character position to allow a required 7th character','X always represents an unspecified code','It marks laterality codes'],c:1,r:'Placeholder X has no clinical meaning — it structurally holds empty character positions so a required 7th character can be placed correctly. Without it, the code is invalid.'},
+  {q:'A modifier in CPT coding is defined as:',o:['A diagnosis code that clarifies a symptom','A 2-character addition to a CPT or HCPCS code providing detail about a procedure without changing its meaning','A place of service indicator','An ICD-10-CM subcategory extension'],c:1,r:'Modifiers are 2-character additions to PROCEDURE codes (CPT/HCPCS). They add detail without redefining the procedure. They do not apply to diagnosis codes.'},
+  {q:'Which of the following is the correct range for ICD-10-CM code character length?',o:['2 to 5 characters','3 to 6 characters','3 to 7 characters','5 to 7 characters'],c:2,r:'ICD-10-CM codes range from exactly 3 characters (minimum, for categories) to 7 characters (maximum for most detailed subcategories).'},
+  {q:'A patient visits the clinic for an annual flu vaccination. No illness is present. Which code family most likely applies?',o:['A (infectious disease)','J (respiratory)','Z (factors influencing health status — vaccination encounter)','E (endocrine)'],c:2,r:'Vaccination encounter without illness = Z code. Z23 = encounter for immunization. Z codes handle preventive and non-illness encounters.'},
+  {q:'Which statement about ICD-10-CM code structure is CORRECT?',o:['The first character is always a number','All codes are exactly 5 characters','The second character is always a letter','The first character is always a letter'],c:3,r:'ICD-10-CM codes always begin with a LETTER. Characters 2–3 are numbers. This is a structural rule, not a coincidence.'},
+  {q:'The tabular list in ICD-10-CM is best described as:',o:['The alphabetically organized index of main terms','The numerical/alphanumeric organized list of all codes with full descriptions, guidelines, and instructional notes','The list of modifiers for outpatient coding','The HCPCS supply code listing'],c:1,r:'The Tabular List = the numerically organized code list with full descriptions and coding instructions. The Alphabetic Index = where you look up the main term to find the code first.'},
+  {q:'A provider documents "hypertension" with no additional information. Code I10 is selected. This demonstrates which coding principle?',o:['Overcoding to highest specificity','Coding only Z codes for wellness encounters','Coding to the level of specificity supported by documentation','Coding inpatient procedures with ICD-10-PCS'],c:2,r:'I10 is the appropriate code for essential (primary) hypertension when no additional complication is documented. This demonstrates coding to the level the documentation supports — no more, no less.'},
+  {q:'Which of the following is NOT a valid use of Z codes?',o:['Documenting a preventive wellness visit','Reporting family history of cancer','Capturing aftercare following a surgical procedure','Reporting the inpatient surgical procedure performed'],c:3,r:'Z codes are ICD-10-CM diagnosis codes — they capture reasons for contact with healthcare, not surgical procedures. Inpatient procedures use ICD-10-PCS, not Z codes.'},
+  {q:'NEC in an ICD-10-CM code description stands for:',o:['Not Elsewhere Classified — a specific condition with no more precise code available','Not Especially Common — indicating rare conditions','Not Easily Coded — a placeholder','No External Cause — excludes injury codes'],c:0,r:'NEC = Not Elsewhere Classified. Used when the condition is known and documented but the coding system has no more specific code available for it.'},
+  {q:'A claim has three diagnosis codes in Box 21 and two CPT codes in Box 24. Pointer "A,C" is listed for the first CPT code. This means:',o:['The service was performed on 3 occasions','Diagnoses A and C from Box 21 medically justify that first procedure','The claim has errors — only one diagnosis can point to each procedure','The procedure was repeated due to diagnosis A'],c:1,r:'Diagnosis pointers use letter references to Box 21. "A,C" means both diagnosis A and diagnosis C support and justify that specific procedure line.'},
+  {q:'Which of the following represents an ICD-10-CM subcategory code (NOT just a category)?',o:['H10','J45','G51','E11.40'],c:3,r:'H10, J45, and G51 are all 3-character category codes. E11.40 has 5 characters — it is a subcategory code (T2DM with diabetic neuropathy unspecified).'},
+  {q:'A coder looks up "Conjunctivitis" in the ICD-10-CM index and is directed to H10. They then open the tabular list to H10.13. What happened?',o:['They coded from the tabular without using the index','They used the index to find the category (H10), then the tabular to confirm and specify (H10.13)','They used ICD-10-PCS by mistake','They selected a Z code incorrectly'],c:1,r:'This describes the correct coding process: Alphabetic Index first (finds H10) → Tabular List second (confirms and adds specificity → H10.13). Always index first, tabular second.'},
+  {q:'What does a place of service code communicate to the payer?',o:['Which diagnosis code applies','Which procedure was performed','Where the service was rendered','How many units of service were provided'],c:2,r:'Place of service = LOCATION. It is a 2-digit code on the claim form identifying where the service took place. Different locations may have different reimbursement rates.'},
+  {q:'A patient with confirmed appendicitis also has documented abdominal pain. How should these be coded together?',o:['Code both appendicitis and abdominal pain as separate diagnoses','Code only abdominal pain as the presenting symptom','Code only appendicitis — abdominal pain is integral to the confirmed diagnosis','Code neither until surgical results are available'],c:2,r:'Abdominal pain is a symptom integral to appendicitis. When a confirmed diagnosis is documented, integral symptoms are NOT coded separately.'},
+  {q:'Which code set publishes HCPCS Level II codes?',o:['American Medical Association (AMA)','Centers for Medicare and Medicaid Services (CMS)','American Hospital Association (AHA)','National Correct Coding Initiative (NCCI)'],c:1,r:'HCPCS Level II codes are published and maintained by CMS (Centers for Medicare and Medicaid Services). CPT is published by AMA.'},
+  {q:'True or False: A 3-character ICD-10-CM code can always be used as a final billable code.',o:['True — all 3-character codes are valid final codes','False — 3-character codes (categories) often require additional characters for proper billing specificity','True — shorter codes are preferred by payers','False — 3-character codes are never valid in any context'],c:1,r:'False. While some valid codes are exactly 3 characters (where no further subdivision exists), most categories require additional characters for specificity. Selecting a category code alone when subcategories exist can result in claim rejection or audit issues.'},
+  {q:'When coding from ICD-10-CM, the Alphabetic Index should be used:',o:['Only after reviewing the Tabular List first','First — to identify the main term and locate the code, then verify in the Tabular List','Only for Z codes','Only for outpatient encounters'],c:1,r:'Always: Alphabetic Index FIRST, then Tabular List to verify. Starting in the Tabular risks missing cross-references and instructional notes in the Index.'},
+  {q:'Which of the following is a key difference between ICD-10-CM and CPT code use?',o:['ICD-10-CM codes WHY (diagnosis); CPT codes WHAT was done (procedure)','Both code diagnoses but in different settings','CPT codes diagnoses; ICD-10-CM codes procedures','ICD-10-CM is only used in hospital settings'],c:0,r:'ICD-10-CM = diagnosis (WHY). CPT = procedure (WHAT was done). This fundamental difference drives how every claim is built.'},
+  {q:'A code is described as "Fracture of humerus, initial encounter for closed fracture." The 7th character is "A." This patient is:',o:['Returning for routine fracture check','Presenting for the first definitive treatment of this fracture','Experiencing a complication from an old fracture','Receiving aftercare following fracture repair'],c:1,r:'7th character A = initial encounter — the FIRST TIME definitive treatment is provided for this injury. D = subsequent. S = sequela (late effect after healing).'},
+];
+
+let qzScore=0,qzAnswered={};
+function renderQuiz(){
+  const el=document.getElementById('qz-content');
+  el.innerHTML=qzQs.map((q,i)=>`<div class="card" style="margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+      <span class="q-num">${i+1}</span>
+      <span style="font-weight:600;font-size:13px;line-height:1.5">${q.q}</span>
+    </div>
+    ${q.o.map((o,oi)=>`<button class="qo" id="qzq${i}-${oi}" onclick="ansQZ(${i},${oi})">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}
+    <div class="fb" id="qzfb${i}"></div>
+  </div>`).join('');
+}
+function ansQZ(qi,chosen){
+  if(qzAnswered[qi])return;qzAnswered[qi]=true;
+  const q=qzQs[qi];
+  document.querySelectorAll(`[id^="qzq${qi}-"]`).forEach(b=>b.disabled=true);
+  const fb=document.getElementById('qzfb'+qi);
+  if(chosen===q.c){document.getElementById(`qzq${qi}-${chosen}`).classList.add('cor');fb.className='fb fb-c';fb.innerHTML='✅ <strong>Correct!</strong> '+q.r;qzScore++;addScore(5);}
+  else{document.getElementById(`qzq${qi}-${chosen}`).classList.add('wrg');document.getElementById(`qzq${qi}-${q.c}`).classList.add('cor');fb.className='fb fb-w';fb.innerHTML='❌ <strong>Not quite.</strong> '+q.r;}
+  const total=Object.keys(qzAnswered).length;
+  document.getElementById('qz-score').textContent=`${qzScore}/${total}`;
+  document.getElementById('qz-bar').style.width=(total/qzQs.length*100)+'%';
+  if(total===qzQs.length){const p=Math.round(qzScore/qzQs.length*100);document.getElementById('qz-lbl').textContent=`Final: ${qzScore}/35 (${p}%) — ${p>=85?'🎉 Excellent!':p>=70?'👍 Good!':'📚 Keep studying!'}`;}
+}
+function resetQuiz(){qzScore=0;qzAnswered={};document.getElementById('qz-score').textContent='0/35';document.getElementById('qz-lbl').textContent='Answer all 35 questions';document.getElementById('qz-bar').style.width='0%';renderQuiz();window.scrollTo({top:0,behavior:'smooth'});}
+renderQuiz();
+
+// ─── RAPID REVIEW ───
+document.getElementById('s11-content').innerHTML=`
+<div class="g2" style="align-items:start">
+  <div>
+    <h3 style="font-size:15px;font-weight:700;color:var(--blue);margin-bottom:12px">📐 Code Structure Rules</h3>
+    <div class="rr"><strong>First 3 characters</strong> = always the <strong>Category</strong></div>
+    <div class="rr">Characters 4–7 add <strong>specificity</strong> (subcategory levels)</div>
+    <div class="rr">First character is always a <strong>letter</strong>; characters 2–3 are numbers</div>
+    <div class="rr">Code length ranges from <strong>3 to 7 characters</strong></div>
+    <div class="rr">Placeholder <strong>X</strong> fills empty positions when 7th character is required</div>
+    <div class="rr">7th character: <strong>A</strong>=initial, <strong>D</strong>=subsequent, <strong>S</strong>=sequela (injuries)</div>
+
+    <h3 style="font-size:15px;font-weight:700;color:var(--green);margin-bottom:12px;margin-top:20px">✅ Valid ICD-10-CM Principles</h3>
+    <div class="rr rr-gr">Code to the <strong>highest specificity supported by documentation</strong></div>
+    <div class="rr rr-gr">Start in the <strong>Alphabetic Index</strong> first, then verify in the Tabular List</div>
+    <div class="rr rr-gr">Signs and symptoms may be coded when <strong>no definitive diagnosis</strong> is established</div>
+    <div class="rr rr-gr">Confirmed diagnosis = <strong>integral symptoms not coded separately</strong></div>
+    <div class="rr rr-gr">Coding must be <strong>driven by documentation</strong> — never assumed or inferred</div>
+    <div class="rr rr-gr"><strong>Outpatient</strong>: do NOT code "probable" or "suspected" diagnoses</div>
+
+    <h3 style="font-size:15px;font-weight:700;color:var(--red);margin-bottom:12px;margin-top:20px">❌ Invalid Principles (Common Traps)</h3>
+    <div class="rr rr-re">❌ Start in the Tabular List first — BACKWARDS</div>
+    <div class="rr rr-re">❌ Most specific-looking code is always correct — needs documentation support</div>
+    <div class="rr rr-re">❌ Code every symptom even when confirmed diagnosis is documented</div>
+    <div class="rr rr-re">❌ Code "probable" or "suspected" diagnoses in outpatient settings</div>
+    <div class="rr rr-re">❌ Category codes always have 4 characters — no, it's always 3</div>
+  </div>
+  <div>
+    <h3 style="font-size:15px;font-weight:700;color:var(--violet);margin-bottom:12px">🔠 Code Set Quick Reference</h3>
+    <div class="tw" style="margin-bottom:18px"><table class="dt">
+      <thead><tr><th>Code Set</th><th>Purpose</th><th>Setting</th><th>Format</th></tr></thead>
+      <tbody>
+        <tr><td><strong>ICD-10-CM</strong></td><td>Diagnoses (WHY)</td><td>All settings</td><td>Letter + numbers, 3–7 chars</td></tr>
+        <tr><td><strong>ICD-10-PCS</strong></td><td>Procedures (WHAT done)</td><td>Inpatient ONLY</td><td>Always 7 alphanumeric</td></tr>
+        <tr><td><strong>CPT</strong></td><td>Procedures (WHAT done)</td><td>Outpatient/physician</td><td>5-digit numeric</td></tr>
+        <tr><td><strong>HCPCS II</strong></td><td>Supplies/equipment/drugs</td><td>Medicare/Medicaid</td><td>Letter + 4 digits</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 style="font-size:15px;font-weight:700;color:var(--orange);margin-bottom:12px">🎯 "If You See This, Think This"</h3>
+    <div class="rr rr-or">"First 3 characters" → Think: <strong>CATEGORY</strong></div>
+    <div class="rr rr-or">"Category code" → Think: <strong>exactly 3 characters</strong></div>
+    <div class="rr rr-or">"Inpatient procedure code" → Think: <strong>ICD-10-PCS</strong></div>
+    <div class="rr rr-or">"Link procedure to diagnosis" → Think: <strong>Diagnosis pointer</strong></div>
+    <div class="rr rr-or">"WHERE was service performed" → Think: <strong>Place of service</strong></div>
+    <div class="rr rr-or">"Annual wellness / vaccination / no illness" → Think: <strong>Z code</strong></div>
+    <div class="rr rr-or">"Probable / suspected / likely" + outpatient → Think: <strong>code symptoms, not diagnosis</strong></div>
+    <div class="rr rr-or">"Confirmed diagnosis + integral symptom" → Think: <strong>code diagnosis only</strong></div>
+    <div class="rr rr-or">"Adds detail to CPT code" → Think: <strong>modifier</strong></div>
+    <div class="rr rr-or">"Unspecified in documentation" → Think: <strong>NOS</strong></div>
+    <div class="rr rr-or">"5-digit numeric, AMA published" → Think: <strong>CPT</strong></div>
+
+    <h3 style="font-size:15px;font-weight:700;color:var(--yellow);margin-bottom:12px;margin-top:18px">⚠️ Top Exam Traps to Avoid</h3>
+    <div class="rr rr-ye">Category = 2 characters (WRONG — always 3)</div>
+    <div class="rr rr-ye">ICD-10-PCS used for outpatient procedures (WRONG — inpatient only)</div>
+    <div class="rr rr-ye">Diagnosis pointer = place of service (WRONG — completely different things)</div>
+    <div class="rr rr-ye">Code "possible UTI" in outpatient (WRONG — code symptoms)</div>
+    <div class="rr rr-ye">Z codes = only preventive visits (WRONG — covers vaccinations, history, aftercare, more)</div>
+    <div class="rr rr-ye">Most specific code = always correct (WRONG — must have documentation support)</div>
+    <div class="rr rr-ye">Start coding in Tabular List (WRONG — always start in Alphabetic Index)</div>
+  </div>
+</div>`;
+</script>
+</body>
+</html>
